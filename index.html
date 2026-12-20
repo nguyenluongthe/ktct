@@ -81,6 +81,11 @@
   <!-- Main -->
   <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col justify-center">
 
+    <!-- In-App Browser Notice (Zalo / Messenger / Facebook) -->
+    <div id="inapp-browser-notice" class="hidden max-w-md mx-auto w-full mb-4 px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs leading-relaxed">
+      <span class="font-semibold">Mẹo kết nối ổn định:</span> Bạn đang mở trong Zalo/Messenger. Hãy chọn <b>Mở bằng Chrome / Safari</b> nếu kết nối chậm.
+    </div>
+
     <!-- ==================== 0. DIRECT INVITE JOIN CARD (#room=CODE) ==================== -->
     <section id="screen-direct-join" class="hidden fade-in max-w-md mx-auto w-full">
       <div class="card p-6 sm:p-7 space-y-5">
@@ -493,6 +498,11 @@
 
   </main>
 
+  <!-- Network Debug Status Bar (visible in Lobby / Direct Join / Waiting Room) -->
+  <div id="net-debug-bar" class="fixed bottom-2 left-1/2 -translate-x-1/2 z-40 max-w-[94vw] px-3 py-1.5 rounded-lg bg-ink/85 text-white/90 text-[11px] font-mono shadow-sm backdrop-blur-sm truncate">
+    [Relay] Đang khởi tạo...
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -541,11 +551,15 @@
       return questionsPromise;
     }
 
-    // ==================== MULTI-ENGINE NETWORK (FIREBASE / WSS RELAY / PEERJS) ====================
+    // ==================== MULTI-ENGINE NETWORK (FIREBASE / MULTI-RELAY 443+WSS / PEERJS) ====================
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'ktct-duel-app';
-    const MQTT_BROKER_URL = 'wss://broker.emqx.io:8084/mqtt';
-    const MQTT_TOPIC_PREFIX = 'ktct-duel-v2';
+    const RELAY_CHANNEL_PREFIX = 'ktct_arena_v3_';
     const ROOM_TTL_MS = 30 * 60 * 1000;
+    const RELAYS = [
+      { id: 'ntfy-443', label: 'Relay-443 (ntfy.sh)', type: 'ntfy', http: 'https://ntfy.sh', ws: 'wss://ntfy.sh' },
+      { id: 'hivemq-8884', label: 'HiveMQ-8884 (WSS)', type: 'mqtt', url: 'wss://broker.hivemq.com:8884/mqtt' },
+      { id: 'emqx-8084', label: 'EMQX-8084 (WSS)', type: 'mqtt', url: 'wss://broker.emqx.io:8084/mqtt' }
+    ];
     const PEER_ICE_CONFIG = {
       config: {
         iceServers: [
@@ -556,50 +570,296 @@
       }
     };
 
-    let engine = 'none'; // 'firebase' | 'mqtt' | 'peerjs'
+    function generateClientId() {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+      }
+      return 'cid-' + Math.random().toString(36).slice(2, 10) + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+    }
+
+    const myClientId = generateClientId();
+    let engine = 'none'; // 'firebase' | 'relay' | 'peerjs'
     let db = null, auth = null, currentUser = null;
     let peer = null, peerConn = null;
-    let mqttClient = null, mqttRoomTopic = null, mqttGuestId = null;
+
+    // Active relay channel state
+    let relayConn = null;
+    let activeRelayIdx = 0;
+    let hostHeartbeatId = null;
+    let guestJoinRetryId = null;
+    let msgSeq = 0;
 
     const connDot = document.getElementById('conn-dot');
     const connText = document.getElementById('conn-text');
+    const debugBarEl = document.getElementById('net-debug-bar');
 
-    function connectMqttClient() {
+    const netDebug = {
+      server: 'Chưa nối',
+      status: 'Sẵn sàng',
+      packet: 'Chưa có gói'
+    };
+
+    function updateNetDebug(patch = {}) {
+      Object.assign(netDebug, patch);
+      if (debugBarEl) {
+        debugBarEl.textContent = `[${netDebug.server}] ${netDebug.status} | ${netDebug.packet}`;
+      }
+    }
+
+    function detectInAppBrowser() {
+      const ua = navigator.userAgent || '';
+      const isInApp = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//i.test(ua);
+      const notice = document.getElementById('inapp-browser-notice');
+      if (notice) notice.classList.toggle('hidden', !isInApp);
+    }
+
+    function stopRelayTimers() {
+      if (hostHeartbeatId) { clearInterval(hostHeartbeatId); hostHeartbeatId = null; }
+      if (guestJoinRetryId) { clearInterval(guestJoinRetryId); guestJoinRetryId = null; }
+    }
+
+    function cleanupRelay(notifyClose = false) {
+      stopRelayTimers();
+      if (relayConn) {
+        if (notifyClose && state.role === 'host') {
+          try { relayConn.publish({ type: 'ROOM_CLOSED' }); } catch {}
+        }
+        try { relayConn.close(); } catch {}
+        relayConn = null;
+      }
+    }
+
+    function openSingleRelay(relayCfg, roomCode, onMessage) {
+      const topic = RELAY_CHANNEL_PREFIX + roomCode.toLowerCase();
+      const seenMsgKeys = new Set();
+      let closed = false;
+
+      const dispatchIfNew = (rawStr) => {
+        if (!rawStr || closed) return;
+        let msg;
+        try { msg = JSON.parse(rawStr); } catch { return; }
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.senderId === myClientId) return;
+        const key = `${msg.senderId || ''}:${msg.seq || ''}:${msg.ts || ''}:${msg.type || ''}`;
+        if (seenMsgKeys.has(key)) return;
+        seenMsgKeys.add(key);
+        if (seenMsgKeys.size > 400) {
+          const first = seenMsgKeys.values().next().value;
+          seenMsgKeys.delete(first);
+        }
+        onMessage(msg);
+      };
+
+      const wrapMsg = (obj) => JSON.stringify({
+        ...obj,
+        senderId: myClientId,
+        seq: ++msgSeq,
+        ts: Date.now()
+      });
+
+      if (relayCfg.type === 'ntfy') {
+        return new Promise((resolve, reject) => {
+          let ws = null;
+          let pollTimer = null;
+          let reconnectTimer = null;
+          let settled = false;
+          let usingPollFallback = false;
+
+          const startHttpPollFallback = () => {
+            if (usingPollFallback || closed) return;
+            usingPollFallback = true;
+            updateNetDebug({ server: relayCfg.label, status: 'HTTP-443 Poll OK' });
+            const pollOnce = async () => {
+              if (closed) return;
+              try {
+                const res = await fetch(`${relayCfg.http}/${topic}/json?poll=1&since=45s`, { cache: 'no-store' });
+                if (!res.ok) return;
+                const text = await res.text();
+                for (const line of text.split('\n')) {
+                  if (!line.trim()) continue;
+                  try {
+                    const env = JSON.parse(line);
+                    if (env.event === 'message' && env.message) dispatchIfNew(env.message);
+                  } catch {}
+                }
+              } catch (err) {
+                updateNetDebug({ status: `Poll lỗi: ${err.message || 'mạng'}` });
+              }
+            };
+            pollOnce();
+            pollTimer = setInterval(pollOnce, 1500);
+          };
+
+          const openWs = (isReconnect = false) => {
+            if (closed) return;
+            updateNetDebug({ server: relayCfg.label, status: isReconnect ? 'Đang nối lại WSS...' : 'Đang nối WSS-443...' });
+            try {
+              ws = new WebSocket(`${relayCfg.ws}/${topic}/ws?since=10m`);
+            } catch (err) {
+              if (!settled) {
+                settled = true;
+                startHttpPollFallback();
+                resolve(api);
+              }
+              return;
+            }
+
+            const connectTimer = setTimeout(() => {
+              if (!settled) {
+                settled = true;
+                try { ws.close(); } catch {}
+                // Test HTTP-443 reachability before giving up on ntfy
+                fetch(`${relayCfg.http}/${topic}/json?poll=1&since=5s`, { cache: 'no-store' })
+                  .then(r => {
+                    if (r.ok) {
+                      startHttpPollFallback();
+                      resolve(api);
+                    } else {
+                      reject(new Error(`HTTP ${r.status}`));
+                    }
+                  })
+                  .catch(err => reject(err));
+              }
+            }, 6000);
+
+            ws.onopen = () => {
+              clearTimeout(connectTimer);
+              if (pollTimer) { clearInterval(pollTimer); pollTimer = null; usingPollFallback = false; }
+              updateNetDebug({ server: relayCfg.label, status: 'Đã kết nối (WSS-443)' });
+              if (!settled) {
+                settled = true;
+                resolve(api);
+              }
+            };
+
+            ws.onmessage = (ev) => {
+              try {
+                const env = JSON.parse(ev.data);
+                if (env.event === 'message' && env.message) {
+                  dispatchIfNew(env.message);
+                }
+              } catch {}
+            };
+
+            ws.onerror = () => {
+              updateNetDebug({ server: relayCfg.label, status: 'Lỗi WSS-443' });
+            };
+
+            ws.onclose = () => {
+              clearTimeout(connectTimer);
+              if (closed) return;
+              if (!settled) {
+                settled = true;
+                fetch(`${relayCfg.http}/${topic}/json?poll=1&since=5s`, { cache: 'no-store' })
+                  .then(r => {
+                    if (r.ok) {
+                      startHttpPollFallback();
+                      resolve(api);
+                    } else {
+                      reject(new Error(`WS closed / HTTP ${r.status}`));
+                    }
+                  })
+                  .catch(err => reject(err));
+                return;
+              }
+              updateNetDebug({ server: relayCfg.label, status: 'Mất WSS, đang nối lại...' });
+              clearTimeout(reconnectTimer);
+              reconnectTimer = setTimeout(() => openWs(true), 1500);
+            };
+          };
+
+          const api = {
+            relayCfg,
+            isConnected: () => usingPollFallback || (ws && ws.readyState === WebSocket.OPEN),
+            publish: async (obj) => {
+              if (closed) return;
+              const body = wrapMsg(obj);
+              try {
+                const res = await fetch(`${relayCfg.http}/${topic}`, {
+                  method: 'POST',
+                  body
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              } catch (err) {
+                updateNetDebug({ status: `Gửi lỗi: ${err.message || 'mạng'}` });
+              }
+            },
+            reconnect: () => {
+              if (closed) return;
+              if (!ws || ws.readyState !== WebSocket.OPEN) {
+                try { if (ws) ws.close(); } catch {}
+                openWs(true);
+              }
+            },
+            close: () => {
+              closed = true;
+              clearTimeout(reconnectTimer);
+              if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+              if (ws) { try { ws.close(); } catch {} ws = null; }
+            }
+          };
+
+          openWs(false);
+        });
+      }
+
+      // MQTT over WSS fallback (HiveMQ-8884 / EMQX-8084)
       return new Promise((resolve, reject) => {
-        if (mqttClient && mqttClient.connected) {
-          resolve(mqttClient);
+        if (typeof window.mqtt === 'undefined') {
+          reject(new Error('MQTT SDK chưa tải'));
           return;
         }
-        if (mqttClient) {
-          try { mqttClient.end(true); } catch {}
-          mqttClient = null;
-        }
-        const clientId = 'ktct_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
-        const client = window.mqtt.connect(MQTT_BROKER_URL, {
-          clientId,
+        updateNetDebug({ server: relayCfg.label, status: 'Đang nối MQTT WSS...' });
+        const client = window.mqtt.connect(relayCfg.url, {
+          clientId: 'ktct-' + myClientId,
           clean: true,
-          keepalive: 30,
+          keepalive: 25,
           reconnectPeriod: 1500,
-          connectTimeout: 10000
+          connectTimeout: 6000
         });
         let settled = false;
         const timer = setTimeout(() => {
           if (!settled) {
             settled = true;
             try { client.end(true); } catch {}
-            reject(new Error('MQTT connect timeout'));
+            reject(new Error(`${relayCfg.label} timeout`));
           }
-        }, 10000);
+        }, 6500);
+
+        const api = {
+          relayCfg,
+          isConnected: () => !closed && client.connected,
+          publish: (obj) => {
+            if (closed || !client.connected) return;
+            client.publish(topic, wrapMsg(obj), { qos: 1, retain: false });
+          },
+          reconnect: () => {
+            if (!closed && !client.connected) {
+              try { client.reconnect(); } catch {}
+            }
+          },
+          close: () => {
+            closed = true;
+            try { client.end(true); } catch {}
+          }
+        };
 
         client.on('connect', () => {
+          clearTimeout(timer);
+          client.subscribe(topic, { qos: 1 });
+          updateNetDebug({ server: relayCfg.label, status: 'Đã kết nối (MQTT WSS)' });
           if (!settled) {
             settled = true;
-            clearTimeout(timer);
-            mqttClient = client;
-            resolve(client);
+            resolve(api);
           }
         });
+
+        client.on('message', (t, buf) => {
+          if (t === topic) dispatchIfNew(buf.toString());
+        });
+
         client.on('error', (err) => {
+          updateNetDebug({ server: relayCfg.label, status: `Lỗi: ${err.message || 'WSS'}` });
           if (!settled) {
             settled = true;
             clearTimeout(timer);
@@ -607,36 +867,64 @@
             reject(err);
           }
         });
+
+        client.on('offline', () => {
+          if (!closed) updateNetDebug({ server: relayCfg.label, status: 'Mất kết nối, đang nối lại...' });
+        });
       });
     }
 
-    function cleanupMqtt(notifyClose = false) {
-      if (mqttClient && mqttRoomTopic && notifyClose && state.role === 'host') {
+    async function connectRelayWithFallback(roomCode, onMessage, preferredIdx = null) {
+      const order = [];
+      if (preferredIdx !== null && preferredIdx >= 0 && preferredIdx < RELAYS.length) {
+        order.push(preferredIdx);
+      }
+      for (let i = 0; i < RELAYS.length; i++) {
+        if (!order.includes(i)) order.push(i);
+      }
+      let lastErr = null;
+      for (const idx of order) {
         try {
-          mqttClient.publish(`${mqttRoomTopic}/state`, JSON.stringify({ closed: true }), { qos: 1, retain: false });
-          mqttClient.publish(`${mqttRoomTopic}/state`, '', { qos: 1, retain: true });
-          mqttClient.publish(`${mqttRoomTopic}/action`, '', { qos: 1, retain: true });
-        } catch {}
+          const conn = await openSingleRelay(RELAYS[idx], roomCode, onMessage);
+          activeRelayIdx = idx;
+          return conn;
+        } catch (err) {
+          lastErr = err;
+          updateNetDebug({ server: RELAYS[idx].label, status: `Thất bại (${err.message || 'timeout'}), đổi server...` });
+        }
       }
-      if (mqttClient) {
-        try { mqttClient.end(true); } catch {}
-        mqttClient = null;
-      }
-      mqttRoomTopic = null;
-      mqttGuestId = null;
+      throw lastErr || new Error('Không nối được máy chủ Relay nào');
     }
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState !== 'visible') return;
-      if (engine === 'mqtt' && mqttClient && !mqttClient.connected) {
-        try { mqttClient.reconnect(); } catch {}
+    function handleNetworkResume() {
+      if (engine === 'relay' && relayConn && state.roomCode) {
+        relayConn.reconnect();
+        setTimeout(() => {
+          if (!relayConn || !state.roomCode) return;
+          if (state.role === 'host' && state.roomData) {
+            relayConn.publish({ type: 'STATE', payload: state.roomData });
+            updateNetDebug({ packet: 'Đã đồng bộ lại STATE (host)' });
+          } else if (state.role === 'guest') {
+            relayConn.publish({ type: 'SYNC_REQUEST', guestId: myClientId });
+            updateNetDebug({ packet: 'Đã gửi SYNC_REQUEST (guest)' });
+          }
+        }, 600);
       }
       if (engine === 'peerjs' && peer && peer.disconnected && !peer.destroyed) {
         try { peer.reconnect(); } catch {}
       }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') handleNetworkResume();
+    });
+    window.addEventListener('online', () => {
+      showToast('Đã có mạng trở lại, đang đồng bộ phòng...');
+      handleNetworkResume();
     });
 
     async function initNetwork() {
+      detectInAppBrowser();
       // 1. Try Firebase if environment provides config
       if (typeof __firebase_config !== 'undefined' && __firebase_config) {
         try {
@@ -654,30 +942,18 @@
           engine = 'firebase';
           connDot.className = 'w-2 h-2 rounded-full bg-ok';
           connText.textContent = 'Trực tuyến (Cloud)';
+          updateNetDebug({ server: 'Firebase', status: 'Đã kết nối', packet: 'Sẵn sàng' });
           return;
         } catch (err) {
           console.warn('Firebase fallback:', err);
         }
       }
 
-      // 2. Primary static-host engine: WSS Cloud Relay (works across 4G/5G, different Wi-Fi & firewalls)
-      if (typeof window.mqtt !== 'undefined') {
-        engine = 'mqtt';
-        connDot.className = 'w-2 h-2 rounded-full bg-ok';
-        connText.textContent = 'Trực tuyến (Relay)';
-        return;
-      }
-
-      // 3. Fallback to PeerJS WebRTC
-      if (typeof window.Peer !== 'undefined') {
-        engine = 'peerjs';
-        connDot.className = 'w-2 h-2 rounded-full bg-ok';
-        connText.textContent = 'Trực tuyến (P2P)';
-      } else {
-        engine = 'none';
-        connDot.className = 'w-2 h-2 rounded-full bg-gray-400';
-        connText.textContent = 'Ngoại tuyến';
-      }
+      // 2. Primary static-host engine: Multi-Relay (Port 443 ntfy.sh + HiveMQ/EMQX WSS fallback)
+      engine = 'relay';
+      connDot.className = 'w-2 h-2 rounded-full bg-ok';
+      connText.textContent = 'Trực tuyến (Relay 443)';
+      updateNetDebug({ server: RELAYS[0].label, status: 'Sẵn sàng (Port 443)', packet: `ID:${myClientId.slice(0, 6)}` });
     }
 
     function roomDocRef(code) {
@@ -766,6 +1042,9 @@
       Object.values(screens).forEach(s => s.classList.add('hidden'));
       screens[name].classList.remove('hidden');
       btnExit.classList.toggle('hidden', name === 'lobby' || name === 'directJoin');
+      if (debugBarEl) {
+        debugBarEl.classList.toggle('hidden', name === 'battle' || name === 'result');
+      }
     }
 
     let toastTimer = null;
@@ -900,11 +1179,17 @@
       return href.startsWith('blob:') || href.startsWith('about:') || href.startsWith('file:') || href.includes('googleusercontent');
     }
 
-    // ==================== URL HASH ROUTING (#room=CODE) ====================
+    // ==================== URL HASH ROUTING (#room=CODE&r=RELAY) ====================
     function getRoomCodeFromHash() {
       const hash = window.location.hash || '';
       const match = hash.match(/room=([A-Za-z0-9]{4,8})/i);
       return match ? match[1].toUpperCase() : null;
+    }
+
+    function getRelayIdxFromHash() {
+      const hash = window.location.hash || '';
+      const match = hash.match(/[&?]r=(\d+)/i);
+      return match ? parseInt(match[1], 10) : null;
     }
 
     function checkHashRoute() {
@@ -958,15 +1243,20 @@
       formCreate.classList.add('hidden');
     });
 
-    // ==================== UNIFIED REMOTE SYNC (FIREBASE + WSS RELAY + PEERJS) ====================
+    // ==================== UNIFIED REMOTE SYNC (FIREBASE + MULTI-RELAY + PEERJS) ====================
     async function syncRoomUpdate(patch) {
       if (engine === 'firebase') {
         await updateDoc(roomDocRef(state.roomCode), patch);
-      } else if (engine === 'mqtt') {
+      } else if (engine === 'relay') {
         if (state.role === 'host') {
           state.roomData = { ...state.roomData, ...patch };
-          if (mqttClient && mqttClient.connected && mqttRoomTopic) {
-            mqttClient.publish(`${mqttRoomTopic}/state`, JSON.stringify(state.roomData), { qos: 1, retain: true });
+          if (state.roomData.status !== 'waiting' && hostHeartbeatId) {
+            clearInterval(hostHeartbeatId);
+            hostHeartbeatId = null;
+          }
+          if (relayConn) {
+            relayConn.publish({ type: 'STATE', payload: state.roomData });
+            updateNetDebug({ packet: `Đã gửi STATE (${state.roomData.status})` });
           }
           handleRoomUpdate(state.roomData);
         }
@@ -1036,44 +1326,55 @@
         } finally {
           btn.disabled = false;
         }
-      } else if (engine === 'mqtt') {
-        cleanupMqtt(false);
+      } else if (engine === 'relay') {
+        cleanupRelay(false);
         try {
-          const client = await connectMqttClient();
-          mqttRoomTopic = `${MQTT_TOPIC_PREFIX}/${code}`;
-          client.subscribe(`${mqttRoomTopic}/action`, { qos: 1 });
-          client.publish(`${mqttRoomTopic}/action`, '', { qos: 1, retain: true });
           state.roomData = initialData;
-          client.publish(`${mqttRoomTopic}/state`, JSON.stringify(initialData), { qos: 1, retain: true });
-
-          client.on('message', (topic, payloadBuf) => {
-            if (topic !== `${mqttRoomTopic}/action`) return;
-            const raw = payloadBuf.toString();
-            if (!raw) return;
-            let msg;
-            try { msg = JSON.parse(raw); } catch { return; }
-
-            if (msg.type === 'JOIN' && state.roomData) {
-              if (!state.roomData.guestId || state.roomData.guestId === msg.guestId) {
-                client.publish(`${mqttRoomTopic}/action`, '', { qos: 1, retain: true });
-                syncRoomUpdate({
-                  guestId: msg.guestId || ('guest-' + Date.now()),
-                  guestName: msg.guestName || 'Người chơi 2'
-                });
+          updateNetDebug({ packet: `Đang mở phòng ${code}...` });
+          relayConn = await connectRelayWithFallback(code, (msg) => {
+            if (!state.roomData) return;
+            if (msg.type === 'JOIN_REQUEST') {
+              const reqId = msg.guestId || msg.senderId || ('guest-' + Date.now());
+              const reqName = msg.guestName || 'Người chơi 2';
+              if (state.roomData.guestId && state.roomData.guestId !== reqId) {
+                relayConn.publish({ type: 'JOIN_REJECT', guestId: reqId, message: 'Phòng đã đủ 2 người chơi.' });
+                return;
               }
-            } else if (msg.type === 'ANSWER' && state.roomData && state.roomData.status === 'playing') {
+              if (state.roomData.status !== 'waiting' && state.roomData.guestId !== reqId) {
+                relayConn.publish({ type: 'JOIN_REJECT', guestId: reqId, message: 'Trận đấu đã bắt đầu.' });
+                return;
+              }
+              state.roomData = { ...state.roomData, guestId: reqId, guestName: reqName };
+              relayConn.publish({ type: 'JOIN_ACK', guestId: reqId, payload: state.roomData });
+              relayConn.publish({ type: 'STATE', payload: state.roomData });
+              updateNetDebug({ packet: `Đã nhận JOIN_REQUEST -> gửi JOIN_ACK (${reqName})` });
+              handleRoomUpdate(state.roomData);
+            } else if (msg.type === 'SYNC_REQUEST') {
+              relayConn.publish({ type: 'STATE', payload: state.roomData });
+              updateNetDebug({ packet: 'Đã phản hồi SYNC_REQUEST' });
+            } else if (msg.type === 'ANSWER' && state.roomData.status === 'playing') {
               if (msg.currentIndex === state.roomData.currentIndex && state.roomData.guestAnswer === null) {
                 syncRoomUpdate({ guestAnswer: msg.idx, guestTime: msg.elapsed });
               }
-            } else if (msg.type === 'LEAVE' && state.roomData && state.roomData.guestId === msg.guestId) {
+            } else if (msg.type === 'LEAVE' && state.roomData.guestId === msg.guestId) {
               showToast('Đối thủ đã rời phòng');
             }
           });
 
+          // Broadcast initial state + heartbeat every 2s while waiting
+          relayConn.publish({ type: 'STATE', payload: state.roomData });
+          updateNetDebug({ packet: `Đã phát gói tạo phòng ${code} (nhịp tim 2s)` });
+          hostHeartbeatId = setInterval(() => {
+            if (relayConn && state.roomData && state.roomData.status === 'waiting') {
+              relayConn.publish({ type: 'HEARTBEAT', payload: state.roomData });
+            }
+          }, 2000);
+
           setupWaitingRoom(code, setKey);
           handleRoomUpdate(initialData);
         } catch (err) {
-          console.error('MQTT create room error:', err);
+          console.error('Relay create room error:', err);
+          updateNetDebug({ status: `Lỗi tạo phòng: ${err.message || 'timeout'}` });
           showToast('Không thể kết nối máy chủ phòng, vui lòng thử lại');
         } finally {
           btn.disabled = false;
@@ -1184,31 +1485,44 @@
         } finally {
           btnEl.disabled = false;
         }
-      } else if (engine === 'mqtt') {
-        cleanupMqtt(false);
+      } else if (engine === 'relay') {
+        cleanupRelay(false);
         try {
-          const client = await connectMqttClient();
-          mqttRoomTopic = `${MQTT_TOPIC_PREFIX}/${cleanCode}`;
-          mqttGuestId = 'guest-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+          const preferredIdx = getRelayIdxFromHash();
           let joined = false;
+          let sawRoomPacket = false;
 
-          const timeout = setTimeout(() => {
+          const joinTimeout = setTimeout(() => {
             if (!joined) {
+              stopRelayTimers();
               btnEl.disabled = false;
-              errEl.textContent = 'Không tìm thấy phòng hoặc chủ phòng đã thoát.';
+              const reason = sawRoomPacket
+                ? 'Đã thấy phòng nhưng chủ phòng không phản hồi (chủ phòng có thể đang ẩn tab).'
+                : 'Không tìm thấy phòng hoặc chủ phòng đã thoát.';
+              errEl.textContent = reason;
               errEl.classList.remove('hidden');
-              cleanupMqtt(false);
+              updateNetDebug({ status: 'Timeout 15s', packet: sawRoomPacket ? 'Có gói phòng, thiếu JOIN_ACK' : 'Chưa nhận gói phòng' });
+              cleanupRelay(false);
             }
-          }, 10000);
+          }, 15000);
 
-          client.on('message', (topic, payloadBuf) => {
-            if (topic !== `${mqttRoomTopic}/state`) return;
-            const raw = payloadBuf.toString();
-            if (!raw) return;
-            let data;
-            try { data = JSON.parse(raw); } catch { return; }
+          const acceptJoin = (data) => {
+            joined = true;
+            clearTimeout(joinTimeout);
+            stopRelayTimers();
+            btnEl.disabled = false;
+            state.mode = 'remote';
+            state.role = 'guest';
+            state.roomCode = cleanCode;
+            state.roomData = data;
+            updateNetDebug({ packet: `Đã nhận JOIN_ACK! Vào phòng ${cleanCode}` });
+            setupWaitingRoom(cleanCode, data.setKey);
+            handleRoomUpdate(data);
+          };
 
-            if (data.closed) {
+          updateNetDebug({ packet: `Đang tìm phòng ${cleanCode}...` });
+          relayConn = await connectRelayWithFallback(cleanCode, (msg) => {
+            if (msg.type === 'ROOM_CLOSED') {
               if (joined) {
                 showToast('Chủ phòng đã đóng phòng');
                 leaveToLobby();
@@ -1216,57 +1530,65 @@
               return;
             }
 
-            if (!joined) {
-              if (!data.createdAt || (Date.now() - data.createdAt > ROOM_TTL_MS)) {
-                return;
-              }
-              if (data.guestId && data.guestId !== mqttGuestId) {
-                clearTimeout(timeout);
-                btnEl.disabled = false;
-                errEl.textContent = 'Phòng đã đủ 2 người chơi.';
-                errEl.classList.remove('hidden');
-                cleanupMqtt(false);
-                return;
-              }
-              if (data.status !== 'waiting' && data.guestId !== mqttGuestId) {
-                clearTimeout(timeout);
-                btnEl.disabled = false;
-                errEl.textContent = 'Trận đấu đã bắt đầu.';
-                errEl.classList.remove('hidden');
-                cleanupMqtt(false);
-                return;
-              }
-
-              joined = true;
-              clearTimeout(timeout);
+            if (msg.type === 'JOIN_REJECT' && msg.guestId === myClientId && !joined) {
+              clearTimeout(joinTimeout);
+              stopRelayTimers();
               btnEl.disabled = false;
-              state.mode = 'remote';
-              state.role = 'guest';
-              state.roomCode = cleanCode;
-              state.roomData = { ...data, guestId: mqttGuestId, guestName: cleanName };
-
-              client.publish(`${mqttRoomTopic}/action`, JSON.stringify({
-                type: 'JOIN',
-                guestId: mqttGuestId,
-                guestName: cleanName
-              }), { qos: 1, retain: true });
-
-              setupWaitingRoom(cleanCode, data.setKey);
-              handleRoomUpdate(state.roomData);
-            } else {
-              state.roomData = data;
-              setupWaitingRoom(cleanCode, data.setKey);
-              handleRoomUpdate(data);
+              errEl.textContent = msg.message || 'Không thể vào phòng.';
+              errEl.classList.remove('hidden');
+              updateNetDebug({ packet: `Bị từ chối: ${msg.message || 'đủ người'}` });
+              cleanupRelay(false);
+              return;
             }
-          });
 
-          client.subscribe(`${mqttRoomTopic}/state`, { qos: 1 });
+            if (msg.type === 'JOIN_ACK' && msg.guestId === myClientId && msg.payload) {
+              if (!joined) {
+                acceptJoin(msg.payload);
+              } else {
+                state.roomData = msg.payload;
+                handleRoomUpdate(msg.payload);
+              }
+              return;
+            }
+
+            if ((msg.type === 'STATE' || msg.type === 'HEARTBEAT') && msg.payload) {
+              const data = msg.payload;
+              if (!data.createdAt || (Date.now() - data.createdAt > ROOM_TTL_MS)) return;
+              sawRoomPacket = true;
+              if (!joined) {
+                updateNetDebug({ packet: `Đã thấy gói phòng ${cleanCode}, đang chờ JOIN_ACK...` });
+                if (data.guestId === myClientId) {
+                  acceptJoin(data);
+                }
+              } else {
+                state.roomData = data;
+                setupWaitingRoom(cleanCode, data.setKey);
+                handleRoomUpdate(data);
+              }
+            }
+          }, preferredIdx);
+
+          // Send JOIN_REQUEST immediately and repeat every 1.5s until JOIN_ACK
+          let attempts = 0;
+          const sendJoinRequest = () => {
+            if (joined || !relayConn) return;
+            attempts++;
+            relayConn.publish({
+              type: 'JOIN_REQUEST',
+              guestId: myClientId,
+              guestName: cleanName
+            });
+            updateNetDebug({ packet: sawRoomPacket ? `Đã thấy phòng | gửi JOIN_REQUEST #${attempts}` : `Đang gửi JOIN_REQUEST #${attempts}...` });
+          };
+          sendJoinRequest();
+          guestJoinRetryId = setInterval(sendJoinRequest, 1500);
         } catch (err) {
-          console.error('MQTT join error:', err);
+          console.error('Relay join error:', err);
           btnEl.disabled = false;
           errEl.textContent = 'Không thể kết nối máy chủ phòng. Vui lòng thử lại.';
           errEl.classList.remove('hidden');
-          cleanupMqtt(false);
+          updateNetDebug({ status: `Lỗi kết nối: ${err.message || 'mạng'}` });
+          cleanupRelay(false);
         }
       } else if (engine === 'peerjs') {
         cleanupPeer();
@@ -1338,7 +1660,8 @@
     function setupWaitingRoom(code, setKey) {
       document.getElementById('wait-room-code').textContent = code;
       document.getElementById('wait-set-label').textContent = SET_LABELS[setKey] || SET_LABELS['1'];
-      const inviteUrl = window.location.href.split('#')[0] + '#room=' + code;
+      const relayParam = engine === 'relay' ? `&r=${activeRelayIdx}` : '';
+      const inviteUrl = window.location.href.split('#')[0] + '#room=' + code + relayParam;
       document.getElementById('invite-link-input').value = inviteUrl;
       document.getElementById('preview-env-note').classList.toggle('hidden', !isPreviewEnv());
       document.getElementById('wait-host-controls').classList.toggle('hidden', state.role !== 'host');
@@ -1553,20 +1876,20 @@
           console.error(err);
           showToast('Không thể gửi đáp án');
         }
-      } else if (engine === 'mqtt') {
+      } else if (engine === 'relay') {
         if (state.role === 'host') {
           if (state.roomData.hostAnswer !== null) return;
           syncRoomUpdate({ hostAnswer: idx, hostTime: elapsed });
-        } else if (mqttClient && mqttClient.connected && mqttRoomTopic) {
+        } else if (relayConn) {
           if (state.roomData.guestAnswer !== null) return;
           state.roomData = { ...state.roomData, guestAnswer: idx, guestTime: elapsed };
           renderRemoteBattle(state.roomData);
-          mqttClient.publish(`${mqttRoomTopic}/action`, JSON.stringify({
+          relayConn.publish({
             type: 'ANSWER',
             currentIndex: state.roomData.currentIndex,
             idx,
             elapsed
-          }), { qos: 1, retain: false });
+          });
         }
       } else if (engine === 'peerjs') {
         if (state.role === 'host') {
@@ -1911,17 +2234,18 @@
     function leaveToLobby() {
       clearTimers();
       if (state.roomUnsub) { state.roomUnsub(); state.roomUnsub = null; }
-      if (engine === 'mqtt' && mqttClient && mqttClient.connected && mqttRoomTopic && state.role === 'guest') {
+      if (engine === 'relay' && relayConn && state.role === 'guest') {
         try {
-          mqttClient.publish(`${mqttRoomTopic}/action`, JSON.stringify({ type: 'LEAVE', guestId: mqttGuestId }), { qos: 0, retain: false });
+          relayConn.publish({ type: 'LEAVE', guestId: myClientId });
         } catch {}
       }
-      cleanupMqtt(true);
+      cleanupRelay(true);
       cleanupPeer();
       state.roomCode = null;
       state.roomData = null;
       state.role = null;
       if (window.location.hash) window.location.hash = '';
+      updateNetDebug({ status: 'Sẵn sàng', packet: `ID:${myClientId.slice(0, 6)}` });
       showScreen('lobby');
     }
 
