@@ -1,0 +1,7 @@
+# Ignore local docs, extraction scripts, and dependencies
+docs/
+docs_extracted/
+extract_docs.*
+node_modules/
+.DS_Store
+Thumbs.db
