@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/mqtt@5.10.3/dist/mqtt.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script>
     tailwind.config = {
@@ -540,14 +541,100 @@
       return questionsPromise;
     }
 
-    // ==================== DUAL-ENGINE NETWORK (FIREBASE OR PEERJS) ====================
+    // ==================== MULTI-ENGINE NETWORK (FIREBASE / WSS RELAY / PEERJS) ====================
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'ktct-duel-app';
-    let engine = 'none'; // 'firebase' | 'peerjs'
+    const MQTT_BROKER_URL = 'wss://broker.emqx.io:8084/mqtt';
+    const MQTT_TOPIC_PREFIX = 'ktct-duel-v2';
+    const ROOM_TTL_MS = 30 * 60 * 1000;
+    const PEER_ICE_CONFIG = {
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun.cloudflare.com:3478' }
+        ]
+      }
+    };
+
+    let engine = 'none'; // 'firebase' | 'mqtt' | 'peerjs'
     let db = null, auth = null, currentUser = null;
     let peer = null, peerConn = null;
+    let mqttClient = null, mqttRoomTopic = null, mqttGuestId = null;
 
     const connDot = document.getElementById('conn-dot');
     const connText = document.getElementById('conn-text');
+
+    function connectMqttClient() {
+      return new Promise((resolve, reject) => {
+        if (mqttClient && mqttClient.connected) {
+          resolve(mqttClient);
+          return;
+        }
+        if (mqttClient) {
+          try { mqttClient.end(true); } catch {}
+          mqttClient = null;
+        }
+        const clientId = 'ktct_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+        const client = window.mqtt.connect(MQTT_BROKER_URL, {
+          clientId,
+          clean: true,
+          keepalive: 30,
+          reconnectPeriod: 1500,
+          connectTimeout: 10000
+        });
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            try { client.end(true); } catch {}
+            reject(new Error('MQTT connect timeout'));
+          }
+        }, 10000);
+
+        client.on('connect', () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            mqttClient = client;
+            resolve(client);
+          }
+        });
+        client.on('error', (err) => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            try { client.end(true); } catch {}
+            reject(err);
+          }
+        });
+      });
+    }
+
+    function cleanupMqtt(notifyClose = false) {
+      if (mqttClient && mqttRoomTopic && notifyClose && state.role === 'host') {
+        try {
+          mqttClient.publish(`${mqttRoomTopic}/state`, JSON.stringify({ closed: true }), { qos: 1, retain: false });
+          mqttClient.publish(`${mqttRoomTopic}/state`, '', { qos: 1, retain: true });
+          mqttClient.publish(`${mqttRoomTopic}/action`, '', { qos: 1, retain: true });
+        } catch {}
+      }
+      if (mqttClient) {
+        try { mqttClient.end(true); } catch {}
+        mqttClient = null;
+      }
+      mqttRoomTopic = null;
+      mqttGuestId = null;
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      if (engine === 'mqtt' && mqttClient && !mqttClient.connected) {
+        try { mqttClient.reconnect(); } catch {}
+      }
+      if (engine === 'peerjs' && peer && peer.disconnected && !peer.destroyed) {
+        try { peer.reconnect(); } catch {}
+      }
+    });
 
     async function initNetwork() {
       // 1. Try Firebase if environment provides config
@@ -569,11 +656,19 @@
           connText.textContent = 'Trực tuyến (Cloud)';
           return;
         } catch (err) {
-          console.warn('Firebase fallback to PeerJS:', err);
+          console.warn('Firebase fallback:', err);
         }
       }
 
-      // 2. Fallback to PeerJS WebRTC (works on any static host: GitHub Pages, Netlify, Vercel)
+      // 2. Primary static-host engine: WSS Cloud Relay (works across 4G/5G, different Wi-Fi & firewalls)
+      if (typeof window.mqtt !== 'undefined') {
+        engine = 'mqtt';
+        connDot.className = 'w-2 h-2 rounded-full bg-ok';
+        connText.textContent = 'Trực tuyến (Relay)';
+        return;
+      }
+
+      // 3. Fallback to PeerJS WebRTC
       if (typeof window.Peer !== 'undefined') {
         engine = 'peerjs';
         connDot.className = 'w-2 h-2 rounded-full bg-ok';
@@ -863,10 +958,18 @@
       formCreate.classList.add('hidden');
     });
 
-    // ==================== UNIFIED REMOTE SYNC (FIREBASE + PEERJS) ====================
+    // ==================== UNIFIED REMOTE SYNC (FIREBASE + WSS RELAY + PEERJS) ====================
     async function syncRoomUpdate(patch) {
       if (engine === 'firebase') {
         await updateDoc(roomDocRef(state.roomCode), patch);
+      } else if (engine === 'mqtt') {
+        if (state.role === 'host') {
+          state.roomData = { ...state.roomData, ...patch };
+          if (mqttClient && mqttClient.connected && mqttRoomTopic) {
+            mqttClient.publish(`${mqttRoomTopic}/state`, JSON.stringify(state.roomData), { qos: 1, retain: true });
+          }
+          handleRoomUpdate(state.roomData);
+        }
       } else if (engine === 'peerjs') {
         if (state.role === 'host') {
           state.roomData = { ...state.roomData, ...patch };
@@ -933,14 +1036,61 @@
         } finally {
           btn.disabled = false;
         }
+      } else if (engine === 'mqtt') {
+        cleanupMqtt(false);
+        try {
+          const client = await connectMqttClient();
+          mqttRoomTopic = `${MQTT_TOPIC_PREFIX}/${code}`;
+          client.subscribe(`${mqttRoomTopic}/action`, { qos: 1 });
+          client.publish(`${mqttRoomTopic}/action`, '', { qos: 1, retain: true });
+          state.roomData = initialData;
+          client.publish(`${mqttRoomTopic}/state`, JSON.stringify(initialData), { qos: 1, retain: true });
+
+          client.on('message', (topic, payloadBuf) => {
+            if (topic !== `${mqttRoomTopic}/action`) return;
+            const raw = payloadBuf.toString();
+            if (!raw) return;
+            let msg;
+            try { msg = JSON.parse(raw); } catch { return; }
+
+            if (msg.type === 'JOIN' && state.roomData) {
+              if (!state.roomData.guestId || state.roomData.guestId === msg.guestId) {
+                client.publish(`${mqttRoomTopic}/action`, '', { qos: 1, retain: true });
+                syncRoomUpdate({
+                  guestId: msg.guestId || ('guest-' + Date.now()),
+                  guestName: msg.guestName || 'Người chơi 2'
+                });
+              }
+            } else if (msg.type === 'ANSWER' && state.roomData && state.roomData.status === 'playing') {
+              if (msg.currentIndex === state.roomData.currentIndex && state.roomData.guestAnswer === null) {
+                syncRoomUpdate({ guestAnswer: msg.idx, guestTime: msg.elapsed });
+              }
+            } else if (msg.type === 'LEAVE' && state.roomData && state.roomData.guestId === msg.guestId) {
+              showToast('Đối thủ đã rời phòng');
+            }
+          });
+
+          setupWaitingRoom(code, setKey);
+          handleRoomUpdate(initialData);
+        } catch (err) {
+          console.error('MQTT create room error:', err);
+          showToast('Không thể kết nối máy chủ phòng, vui lòng thử lại');
+        } finally {
+          btn.disabled = false;
+        }
       } else if (engine === 'peerjs') {
         cleanupPeer();
-        peer = new window.Peer('ktct-room-' + code);
+        peer = new window.Peer('ktct-room-' + code, PEER_ICE_CONFIG);
         peer.on('open', () => {
           btn.disabled = false;
           state.roomData = initialData;
           setupWaitingRoom(code, setKey);
           handleRoomUpdate(initialData);
+        });
+        peer.on('disconnected', () => {
+          if (peer && !peer.destroyed) {
+            try { peer.reconnect(); } catch {}
+          }
         });
         peer.on('connection', (conn) => {
           if (peerConn && peerConn.open) {
@@ -985,6 +1135,15 @@
       errEl.classList.add('hidden');
       btnEl.disabled = true;
 
+      try {
+        await loadQuestions();
+      } catch {
+        btnEl.disabled = false;
+        errEl.textContent = 'Không thể tải ngân hàng câu hỏi.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
       const cleanName = guestName.trim() || 'Người chơi 2';
 
       if (engine === 'firebase') {
@@ -1025,9 +1184,93 @@
         } finally {
           btnEl.disabled = false;
         }
+      } else if (engine === 'mqtt') {
+        cleanupMqtt(false);
+        try {
+          const client = await connectMqttClient();
+          mqttRoomTopic = `${MQTT_TOPIC_PREFIX}/${cleanCode}`;
+          mqttGuestId = 'guest-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+          let joined = false;
+
+          const timeout = setTimeout(() => {
+            if (!joined) {
+              btnEl.disabled = false;
+              errEl.textContent = 'Không tìm thấy phòng hoặc chủ phòng đã thoát.';
+              errEl.classList.remove('hidden');
+              cleanupMqtt(false);
+            }
+          }, 10000);
+
+          client.on('message', (topic, payloadBuf) => {
+            if (topic !== `${mqttRoomTopic}/state`) return;
+            const raw = payloadBuf.toString();
+            if (!raw) return;
+            let data;
+            try { data = JSON.parse(raw); } catch { return; }
+
+            if (data.closed) {
+              if (joined) {
+                showToast('Chủ phòng đã đóng phòng');
+                leaveToLobby();
+              }
+              return;
+            }
+
+            if (!joined) {
+              if (!data.createdAt || (Date.now() - data.createdAt > ROOM_TTL_MS)) {
+                return;
+              }
+              if (data.guestId && data.guestId !== mqttGuestId) {
+                clearTimeout(timeout);
+                btnEl.disabled = false;
+                errEl.textContent = 'Phòng đã đủ 2 người chơi.';
+                errEl.classList.remove('hidden');
+                cleanupMqtt(false);
+                return;
+              }
+              if (data.status !== 'waiting' && data.guestId !== mqttGuestId) {
+                clearTimeout(timeout);
+                btnEl.disabled = false;
+                errEl.textContent = 'Trận đấu đã bắt đầu.';
+                errEl.classList.remove('hidden');
+                cleanupMqtt(false);
+                return;
+              }
+
+              joined = true;
+              clearTimeout(timeout);
+              btnEl.disabled = false;
+              state.mode = 'remote';
+              state.role = 'guest';
+              state.roomCode = cleanCode;
+              state.roomData = { ...data, guestId: mqttGuestId, guestName: cleanName };
+
+              client.publish(`${mqttRoomTopic}/action`, JSON.stringify({
+                type: 'JOIN',
+                guestId: mqttGuestId,
+                guestName: cleanName
+              }), { qos: 1, retain: true });
+
+              setupWaitingRoom(cleanCode, data.setKey);
+              handleRoomUpdate(state.roomData);
+            } else {
+              state.roomData = data;
+              setupWaitingRoom(cleanCode, data.setKey);
+              handleRoomUpdate(data);
+            }
+          });
+
+          client.subscribe(`${mqttRoomTopic}/state`, { qos: 1 });
+        } catch (err) {
+          console.error('MQTT join error:', err);
+          btnEl.disabled = false;
+          errEl.textContent = 'Không thể kết nối máy chủ phòng. Vui lòng thử lại.';
+          errEl.classList.remove('hidden');
+          cleanupMqtt(false);
+        }
       } else if (engine === 'peerjs') {
         cleanupPeer();
-        peer = new window.Peer();
+        peer = new window.Peer(PEER_ICE_CONFIG);
         let connected = false;
         const timeout = setTimeout(() => {
           if (!connected) {
@@ -1036,7 +1279,7 @@
             errEl.classList.remove('hidden');
             cleanupPeer();
           }
-        }, 7000);
+        }, 15000);
 
         peer.on('open', () => {
           peerConn = peer.connect('ktct-room-' + cleanCode, { reliable: true });
@@ -1309,6 +1552,21 @@
         } catch (err) {
           console.error(err);
           showToast('Không thể gửi đáp án');
+        }
+      } else if (engine === 'mqtt') {
+        if (state.role === 'host') {
+          if (state.roomData.hostAnswer !== null) return;
+          syncRoomUpdate({ hostAnswer: idx, hostTime: elapsed });
+        } else if (mqttClient && mqttClient.connected && mqttRoomTopic) {
+          if (state.roomData.guestAnswer !== null) return;
+          state.roomData = { ...state.roomData, guestAnswer: idx, guestTime: elapsed };
+          renderRemoteBattle(state.roomData);
+          mqttClient.publish(`${mqttRoomTopic}/action`, JSON.stringify({
+            type: 'ANSWER',
+            currentIndex: state.roomData.currentIndex,
+            idx,
+            elapsed
+          }), { qos: 1, retain: false });
         }
       } else if (engine === 'peerjs') {
         if (state.role === 'host') {
@@ -1653,6 +1911,12 @@
     function leaveToLobby() {
       clearTimers();
       if (state.roomUnsub) { state.roomUnsub(); state.roomUnsub = null; }
+      if (engine === 'mqtt' && mqttClient && mqttClient.connected && mqttRoomTopic && state.role === 'guest') {
+        try {
+          mqttClient.publish(`${mqttRoomTopic}/action`, JSON.stringify({ type: 'LEAVE', guestId: mqttGuestId }), { qos: 0, retain: false });
+        } catch {}
+      }
+      cleanupMqtt(true);
       cleanupPeer();
       state.roomCode = null;
       state.roomData = null;
