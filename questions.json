@@ -1918,5 +1918,1285 @@
     ],
     "answer": 0,
     "explanation": "Đẩy mạnh công nghiệp hóa, hiện đại hóa là nhiệm vụ trọng tâm nhằm xây dựng nền kinh tế độc lập, tự chủ, tạo cơ sở vật chất - kỹ thuật cho CNXH và giúp Việt Nam tránh nguy cơ tụt hậu."
+  },
+  {
+    "id": 121,
+    "set": 9,
+    "chapter": "Chương 2",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Nội dung của cuộc đại phân công lao động xã hội lần thứ nhất trong lịch sử là gì?",
+    "options": [
+      "Ngành thương nghiệp ra đời",
+      "Trồng trọt tách khỏi chăn nuôi",
+      "Thủ công nghiệp tách khỏi nông nghiệp",
+      "Công nghiệp hiện đại tách khỏi dịch vụ"
+    ],
+    "answer": 1,
+    "explanation": "Cuộc đại phân công lao động xã hội lần thứ nhất diễn ra khi ngành trồng trọt tách khỏi chăn nuôi, tạo tiền đề trao đổi sản phẩm đầu tiên."
+  },
+  {
+    "id": 122,
+    "set": 9,
+    "chapter": "Chương 2",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Cuộc đại phân công lao động xã hội lần thứ hai và lần thứ ba lần lượt đánh dấu sự kiện nào?",
+    "options": [
+      "Thương nghiệp ra đời và công nghiệp cơ khí hình thành",
+      "Nông nghiệp tách khỏi lâm nghiệp và xuất hiện tiền giấy",
+      "Thủ công nghiệp tách khỏi nông nghiệp và ngành thương nghiệp ra đời",
+      "Chăn nuôi tách khỏi trồng trọt và xuất hiện ngân hàng"
+    ],
+    "answer": 2,
+    "explanation": "Lần thứ hai là thủ công nghiệp tách khỏi nông nghiệp; lần thứ ba là sự ra đời của ngành thương nghiệp chuyên đảm nhận khâu mua bán."
+  },
+  {
+    "id": 123,
+    "set": 9,
+    "chapter": "Chương 2",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Giá cả của hàng hóa được hiểu chính xác là gì?",
+    "options": [
+      "Số lượng sản phẩm sản xuất trong một giờ",
+      "Biểu hiện bằng tiền của giá trị hàng hóa",
+      "Công dụng tự nhiên của vật phẩm",
+      "Chi phí vận chuyển hàng hóa ra chợ"
+    ],
+    "answer": 1,
+    "explanation": "Giá cả là biểu hiện bằng tiền của giá trị hàng hóa; giá trị là cơ sở bên trong quyết định trục vận động của giá cả."
+  },
+  {
+    "id": 124,
+    "set": 9,
+    "chapter": "Chương 2",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Khi tiền tệ thực hiện chức năng tiền tệ thế giới, tiền được dùng chủ yếu vào hoạt động nào?",
+    "options": [
+      "Cất trữ giấy bạc nội địa trong gia đình",
+      "Chỉ dùng để trao đổi trực tiếp trong phạm vi một địa phương",
+      "Mua bán, thanh toán quốc tế và di chuyển của cải giữa các quốc gia",
+      "Đo lường giá trị trong tưởng tượng không cần thanh toán"
+    ],
+    "answer": 2,
+    "explanation": "Khi trao đổi vượt ra ngoài biên giới quốc gia, tiền thực hiện chức năng tiền tệ thế giới để mua bán, thanh toán quốc tế và chuyển dịch của cải."
+  },
+  {
+    "id": 125,
+    "set": 9,
+    "chapter": "Chương 2",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Quy luật kinh tế cơ bản chi phối toàn bộ nền sản xuất và lưu thông hàng hóa là quy luật nào?",
+    "options": [
+      "Quy luật giá trị",
+      "Quy luật địa tô tuyệt đối",
+      "Quy luật tích lũy tư bản",
+      "Quy luật lợi nhuận bình quân"
+    ],
+    "answer": 0,
+    "explanation": "Quy luật giá trị là quy luật kinh tế cơ bản của sản xuất hàng hóa, yêu cầu sản xuất và trao đổi dựa trên hao phí lao động xã hội cần thiết."
+  },
+  {
+    "id": 126,
+    "set": 9,
+    "chapter": "Chương 2",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Cơ sở chung cho phép các hàng hóa có công dụng khác nhau trao đổi được với nhau theo một tỷ lệ nhất định là gì?",
+    "options": [
+      "Hình dáng bên ngoài giống nhau của sản phẩm",
+      "Hao phí lao động của người sản xuất kết tinh trong hàng hóa",
+      "Trọng lượng vật lý của từng loại sản phẩm",
+      "Sở thích cá nhân ngẫu nhiên của người mua"
+    ],
+    "answer": 1,
+    "explanation": "Mọi hàng hóa có công dụng khác nhau nhưng đều là sản phẩm của lao động nên có thể so sánh và trao đổi dựa trên hao phí lao động kết tinh."
+  },
+  {
+    "id": 127,
+    "set": 9,
+    "chapter": "Chương 2",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Trong nền kinh tế hàng hóa, giá trị của hàng hóa được tạo ra ở khâu nào?",
+    "options": [
+      "Trong quá trình tiêu dùng cá nhân",
+      "Trong quá trình quảng cáo sản phẩm",
+      "Trong quá trình lưu thông mua bán",
+      "Trong quá trình sản xuất"
+    ],
+    "answer": 3,
+    "explanation": "Giá trị hàng hóa do hao phí lao động tạo ra trong quá trình sản xuất; lưu thông chỉ là khâu thực hiện giá trị."
+  },
+  {
+    "id": 128,
+    "set": 9,
+    "chapter": "Chương 2",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Hình thái thứ ba trong lịch sử phát triển của các hình thái giá trị là hình thái nào?",
+    "options": [
+      "Hình thái giá trị giản đơn hay ngẫu nhiên",
+      "Hình thái chung của giá trị",
+      "Hình thái tiền tệ",
+      "Hình thái giá trị đầy đủ hay mở rộng"
+    ],
+    "answer": 1,
+    "explanation": "Bốn hình thái giá trị phát triển theo thứ tự: giản đơn (1), đầy đủ/mở rộng (2), hình thái chung của giá trị (3) và hình thái tiền tệ (4)."
+  },
+  {
+    "id": 129,
+    "set": 9,
+    "chapter": "Chương 2",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Điểm giống nhau giữa tăng năng suất lao động và tăng cường độ lao động là cả hai đều làm:",
+    "options": [
+      "Giảm lượng giá trị của một đơn vị hàng hóa",
+      "Giảm mức độ tiêu hao sức lực của người lao động",
+      "Giữ nguyên tổng lượng giá trị tạo ra trong cùng thời gian",
+      "Tăng số lượng sản phẩm sản xuất ra trong một đơn vị thời gian"
+    ],
+    "answer": 3,
+    "explanation": "Tăng năng suất lao động và tăng cường độ lao động đều làm tăng khối lượng sản phẩm tạo ra trong một đơn vị thời gian, nhưng tác động khác nhau tới giá trị đơn vị sản phẩm."
+  },
+  {
+    "id": 130,
+    "set": 9,
+    "chapter": "Chương 2",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Lao động giản đơn được hiểu là loại lao động như thế nào?",
+    "options": [
+      "Lao động không tạo ra giá trị cho hàng hóa",
+      "Lao động bắt buộc phải qua đào tạo bậc đại học trở lên",
+      "Lao động chỉ diễn ra trong lĩnh vực tài chính ngân hàng",
+      "Lao động không đòi hỏi phải trải qua quá trình đào tạo chuyên môn đặc biệt vẫn có thể thực hiện được"
+    ],
+    "answer": 3,
+    "explanation": "Lao động giản đơn là lao động không cần đào tạo chuyên sâu mà người lao động bình thường có thể làm được; lao động phức tạp là lao động giản đơn nhân bội lên."
+  },
+  {
+    "id": 131,
+    "set": 9,
+    "chapter": "Chương 3",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Theo Kinh tế chính trị Mác - Lênin, bản chất của tư bản là gì?",
+    "options": [
+      "Toàn bộ công cụ lao động thô sơ trong mọi xã hội",
+      "Tài nguyên thiên nhiên chưa qua khai thác",
+      "Mọi số tiền dùng để mua tiêu dùng hàng ngày",
+      "Giá trị mang lại giá trị thặng dư"
+    ],
+    "answer": 3,
+    "explanation": "Tiền hay tư liệu sản xuất tự nó không phải tư bản; chúng chỉ trở thành tư bản khi vận động nhằm mang lại giá trị thặng dư."
+  },
+  {
+    "id": 132,
+    "set": 9,
+    "chapter": "Chương 3",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Về mặt lượng trong quá trình sản xuất, tư bản bất biến (c) và tư bản khả biến (v) biến đổi như thế nào?",
+    "options": [
+      "Cả hai bộ phận đều giảm đi sau quá trình sản xuất",
+      "Tư bản bất biến không tăng lên về lượng; tư bản khả biến tăng lên về lượng",
+      "Cả hai bộ phận đều không thay đổi về lượng",
+      "Tư bản bất biến tăng lên về lượng; tư bản khả biến không đổi"
+    ],
+    "answer": 1,
+    "explanation": "Tư bản bất biến (c) chỉ bảo tồn và chuyển nguyên giá trị vào sản phẩm nên không tăng về lượng; tư bản khả biến (v) tạo ra giá trị mới (v + m) nên tăng về lượng."
+  },
+  {
+    "id": 133,
+    "set": 9,
+    "chapter": "Chương 3",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Tỷ suất giá trị thặng dư (m') và khối lượng giá trị thặng dư (M) lần lượt phản ánh điều gì?",
+    "options": [
+      "Cả hai đều chỉ phản ánh số lượng công nhân trong xí nghiệp",
+      "m' phản ánh trình độ bóc lột; M phản ánh quy mô bóc lột của tư bản đối với lao động làm thuê",
+      "m' phản ánh quy mô bóc lột; M phản ánh trình độ bóc lột",
+      "m' phản ánh hiệu quả sử dụng máy móc; M phản ánh chi phí nguyên liệu"
+    ],
+    "answer": 1,
+    "explanation": "Tỷ suất m' = (m/v) x 100% đo trình độ khai thác sức lao động, còn khối lượng M = m' x V đo quy mô giá trị thặng dư nhà tư bản thu được."
+  },
+  {
+    "id": 134,
+    "set": 9,
+    "chapter": "Chương 3",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Giá cả sản xuất trong nền kinh tế thị trường tư bản chủ nghĩa được tính bằng công thức nào?",
+    "options": [
+      "Chi phí sản xuất cộng với lợi nhuận bình quân (k + P̄)",
+      "Tư bản bất biến cộng với địa tô tuyệt đối",
+      "Chi phí sản xuất cộng với toàn bộ giá trị thặng dư cá biệt",
+      "Giá trị sử dụng cộng với lợi tức ngân hàng"
+    ],
+    "answer": 0,
+    "explanation": "Khi hình thành tỷ suất lợi nhuận bình quân, giá trị hàng hóa chuyển hóa thành giá cả sản xuất bằng chi phí sản xuất cộng lợi nhuận bình quân (k + P̄)."
+  },
+  {
+    "id": 135,
+    "set": 9,
+    "chapter": "Chương 3",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Trong quá trình sản xuất tư bản chủ nghĩa, bộ phận giá trị mới do lao động sống của công nhân tạo ra gồm những phần nào?",
+    "options": [
+      "c1 + c2",
+      "c + v",
+      "c + m",
+      "v + m"
+    ],
+    "answer": 3,
+    "explanation": "Trong giá trị hàng hóa W = c + v + m, c là lao động quá khứ chuyển vào sản phẩm, còn v + m là giá trị mới do lao động sống tạo ra."
+  },
+  {
+    "id": 136,
+    "set": 10,
+    "chapter": "Chương 3",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Hình thái chuyển hóa của giá trị thặng dư, được quan niệm như con đẻ của toàn bộ tư bản ứng trước, gọi là gì?",
+    "options": [
+      "Lợi nhuận (p)",
+      "Tiền công (v)",
+      "Tư bản cố định (c1)",
+      "Chi phí sản xuất (k)"
+    ],
+    "answer": 0,
+    "explanation": "C.Mác chỉ rõ lợi nhuận là hình thái chuyển hóa của giá trị thặng dư khi đặt trong tương quan với toàn bộ tư bản ứng trước."
+  },
+  {
+    "id": 137,
+    "set": 10,
+    "chapter": "Chương 3",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Trên thị trường, khi cung nhỏ hơn cầu khiến giá cả lớn hơn giá trị, mối quan hệ giữa lợi nhuận (p) và giá trị thặng dư (m) là:",
+    "options": [
+      "Lợi nhuận luôn bằng chi phí sản xuất",
+      "Lợi nhuận nhỏ hơn giá trị thặng dư (p < m)",
+      "Lợi nhuận lớn hơn giá trị thặng dư (p > m)",
+      "Lợi nhuận luôn bằng 0"
+    ],
+    "answer": 2,
+    "explanation": "Khi bán đúng giá trị thì p = m; khi cung nhỏ hơn cầu (giá cả > giá trị) thì p > m; khi cung lớn hơn cầu (giá cả < giá trị) thì p < m."
+  },
+  {
+    "id": 138,
+    "set": 10,
+    "chapter": "Chương 3",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Hai hình thức trả tiền công cơ bản trong chủ nghĩa tư bản là gì?",
+    "options": [
+      "Tiền công cố định và tiền công lưu động",
+      "Tiền công hữu hình và tiền công vô hình",
+      "Tiền công tuyệt đối và tiền công tương đối",
+      "Tiền công tính theo thời gian và tiền công tính theo sản phẩm"
+    ],
+    "answer": 3,
+    "explanation": "Tiền công tư bản chủ nghĩa có hai hình thức cơ bản là tiền công theo thời gian và tiền công theo sản phẩm."
+  },
+  {
+    "id": 139,
+    "set": 10,
+    "chapter": "Chương 3",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Nguồn gốc duy nhất trực tiếp tạo nên quy mô tích lũy tư bản là bộ phận nào?",
+    "options": [
+      "Khoản tiết kiệm từ tiền lương của công nhân",
+      "Giá trị thặng dư được tư bản hóa",
+      "Tiền phát hành giấy bạc không có hàng hóa đảm bảo",
+      "Phần hao mòn hữu hình của máy móc cũ"
+    ],
+    "answer": 1,
+    "explanation": "Tích lũy tư bản có thực chất là chuyển hóa một phần giá trị thặng dư thành tư bản phụ thêm để mở rộng quy mô sản xuất."
+  },
+  {
+    "id": 140,
+    "set": 10,
+    "chapter": "Chương 1",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Hệ thống lý luận kinh tế nào đầu tiên coi trọng lĩnh vực thương nghiệp và coi tiền (vàng, bạc) là tiêu chuẩn căn bản của sự giàu có?",
+    "options": [
+      "Kinh tế chính trị Mác - Lênin",
+      "Chủ nghĩa trọng nông",
+      "Kinh tế chính trị cổ điển Anh",
+      "Chủ nghĩa trọng thương"
+    ],
+    "answer": 3,
+    "explanation": "Chủ nghĩa trọng thương (thế kỷ XV - XVII) đặt trọng tâm nghiên cứu vào lĩnh vực lưu thông, coi tích lũy tiền tệ từ ngoại thương là nguồn gốc của cải."
+  },
+  {
+    "id": 141,
+    "set": 10,
+    "chapter": "Chương 1",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Chủ nghĩa trọng nông (tiêu biểu là F. Quesnay) hướng trọng tâm nghiên cứu nguồn gốc của cải vào lĩnh vực sản xuất nào?",
+    "options": [
+      "Nông nghiệp",
+      "Công nghiệp nặng",
+      "Tài chính ngân hàng",
+      "Ngoại thương"
+    ],
+    "answer": 0,
+    "explanation": "Chủ nghĩa trọng nông chuyển nghiên cứu từ lưu thông sang sản xuất nhưng chỉ coi nông nghiệp là ngành duy nhất tạo ra sản phẩm thuần túy."
+  },
+  {
+    "id": 142,
+    "set": 10,
+    "chapter": "Chương 4",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Phương thức sản xuất tư bản chủ nghĩa phát triển qua hai giai đoạn lịch sử nào?",
+    "options": [
+      "Chủ nghĩa tư bản giản đơn và chủ nghĩa tư bản tự cung tự túc",
+      "Chủ nghĩa tư bản tự do cạnh tranh và chủ nghĩa tư bản độc quyền",
+      "Chủ nghĩa tư bản phong kiến và chủ nghĩa tư bản hiện đại",
+      "Chủ nghĩa tư bản nông nghiệp và chủ nghĩa tư bản thủ công"
+    ],
+    "answer": 1,
+    "explanation": "Chủ nghĩa tư bản trải qua hai giai đoạn phát triển là chủ nghĩa tư bản tự do cạnh tranh và chủ nghĩa tư bản độc quyền."
+  },
+  {
+    "id": 143,
+    "set": 10,
+    "chapter": "Chương 4",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Trong các nhà kinh điển của chủ nghĩa Mác - Lênin, ai là người nghiên cứu sâu sắc nhất về chủ nghĩa tư bản độc quyền?",
+    "options": [
+      "V.I. Lênin",
+      "C. Mác",
+      "Ph. Ăngghen",
+      "A. Smith"
+    ],
+    "answer": 0,
+    "explanation": "C.Mác phân tích giai đoạn tự do cạnh tranh, còn V.I. Lênin kế thừa và phân tích toàn diện 5 đặc điểm kinh tế cơ bản của chủ nghĩa tư bản độc quyền."
+  },
+  {
+    "id": 144,
+    "set": 10,
+    "chapter": "Chương 5",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Về mặt bản chất kinh tế - xã hội, khái niệm 'sở hữu' phản ánh mối quan hệ nào?",
+    "options": [
+      "Quan hệ giữa máy móc với nguyên liệu trong nhà xưởng",
+      "Quan hệ thuần túy giữa con người với đồ vật tự nhiên",
+      "Quan hệ giữa con người với con người trong quá trình sản xuất và tái sản xuất trên cơ sở chiếm hữu nguồn lực và kết quả lao động",
+      "Chỉ là quan hệ mua bán trên thị trường chứng khoán"
+    ],
+    "answer": 2,
+    "explanation": "Sở hữu là quan hệ xã hội giữa con người với con người về việc chiếm hữu các nguồn lực sản xuất và kết quả lao động trong điều kiện lịch sử nhất định."
+  },
+  {
+    "id": 145,
+    "set": 10,
+    "chapter": "Chương 5",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Trong nền kinh tế thị trường, biểu hiện trực tiếp của lợi ích kinh tế đối với chủ doanh nghiệp và người lao động lần lượt là:",
+    "options": [
+      "Chủ doanh nghiệp là lợi nhuận; người lao động là thu nhập (tiền công)",
+      "Chủ doanh nghiệp là địa tô; người lao động là thuế thu nhập",
+      "Cả hai đều chỉ hướng tới lợi ích tinh thần không gắn với vật chất",
+      "Chủ doanh nghiệp là tiền công; người lao động là lợi tức cổ phần"
+    ],
+    "answer": 0,
+    "explanation": "Gắn với từng chủ thể là lợi ích kinh tế tương ứng: chủ doanh nghiệp trước hết hướng tới lợi nhuận, còn người lao động hướng tới thu nhập."
+  },
+  {
+    "id": 146,
+    "set": 10,
+    "chapter": "Chương 6",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Trong hệ thống cơ cấu kinh tế (ngành, vùng, thành phần), cơ cấu nào giữ vị trí quan trọng nhất?",
+    "options": [
+      "Cơ cấu tiêu dùng hộ gia đình",
+      "Cơ cấu ngành kinh tế",
+      "Cơ cấu vùng lãnh thổ",
+      "Cơ cấu thành phần kinh tế"
+    ],
+    "answer": 1,
+    "explanation": "Cơ cấu ngành kinh tế giữ vị trí trung tâm vì phản ánh trực tiếp trình độ phân công lao động xã hội và trình độ phát triển của lực lượng sản xuất."
+  },
+  {
+    "id": 147,
+    "set": 10,
+    "chapter": "Chương 6",
+    "level": "Dễ",
+    "time": 20,
+    "question": "Thuật ngữ Cách mạng công nghiệp lần thứ tư (4.0) được đề cập lần đầu tiên vào năm nào và tại quốc gia nào?",
+    "options": [
+      "Năm 1995 tại Hoa Kỳ",
+      "Năm 2005 tại Nhật Bản",
+      "Năm 2018 tại Vương quốc Anh",
+      "Năm 2011 tại Cộng hòa Liên bang Đức"
+    ],
+    "answer": 3,
+    "explanation": "Khái niệm Công nghiệp 4.0 được đề cập lần đầu năm 2011 tại Hội chợ công nghiệp Hannover ở Cộng hòa Liên bang Đức."
+  },
+  {
+    "id": 148,
+    "set": 11,
+    "chapter": "Chương 2",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Trong câu nói kinh điển của W. Petty 'Lao động là cha, còn đất là mẹ của mọi của cải', khái niệm lao động chỉ mặt nào của lao động sản xuất hàng hóa?",
+    "options": [
+      "Lao động lưu thông",
+      "Lao động trừu tượng",
+      "Lao động cụ thể",
+      "Lao động xã hội cần thiết"
+    ],
+    "answer": 2,
+    "explanation": "Của cải vật chất có công dụng (giá trị sử dụng) được tạo ra từ sự kết hợp giữa lao động cụ thể với các yếu tố tự nhiên như đất đai."
+  },
+  {
+    "id": 149,
+    "set": 11,
+    "chapter": "Chương 2",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Để thực hiện chức năng thước đo giá trị, tiền tệ có bắt buộc phải là tiền mặt hiện hữu trong tay người bán không?",
+    "options": [
+      "Không bắt buộc, chỉ cần tiền trong tưởng tượng nhưng phải dựa trên cơ sở tiền có giá trị thực (tiền vàng)",
+      "Chỉ áp dụng khi giao dịch thanh toán quốc tế",
+      "Chỉ dùng được tiền giấy không có giá trị nội tại",
+      "Bắt buộc phải trao tận tay tiền mặt ngay lúc niêm yết giá"
+    ],
+    "answer": 0,
+    "explanation": "Khi đo lường và biểu hiện giá trị hàng hóa thành giá cả, tiền chỉ cần tồn tại trong ý niệm (tưởng tượng) để định giá, không cần tiền mặt hiện hữu."
+  },
+  {
+    "id": 150,
+    "set": 11,
+    "chapter": "Chương 2",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Yếu tố nào sau đây KHÔNG ảnh hưởng trực tiếp đến sự biến động của giá cả hàng hóa trên thị trường?",
+    "options": [
+      "Giá trị của tiền tệ (lạm phát)",
+      "Giá trị của bản thân hàng hóa",
+      "Giá trị sử dụng tự nhiên của hàng hóa",
+      "Quan hệ cung - cầu trên thị trường"
+    ],
+    "answer": 2,
+    "explanation": "Giá cả hàng hóa chịu ảnh hưởng bởi giá trị hàng hóa, giá trị của tiền tệ và quan hệ cung - cầu; giá trị sử dụng là công dụng tự nhiên nên không trực tiếp quyết định lượng giá cả."
+  },
+  {
+    "id": 151,
+    "set": 11,
+    "chapter": "Chương 2",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Thời gian lao động xã hội cần thiết được xác định dựa trên điều kiện sản xuất nào của xã hội?",
+    "options": [
+      "Trình độ thủ công lạc hậu nhất để bảo vệ mọi người sản xuất",
+      "Trình độ kỹ thuật trung bình, trình độ khéo léo trung bình và cường độ lao động trung bình",
+      "Thời gian làm việc ngắn nhất của một cá nhân xuất sắc",
+      "Trình độ kỹ thuật tiên tiến nhất của một doanh nghiệp dẫn đầu"
+    ],
+    "answer": 1,
+    "explanation": "Thời gian lao động xã hội cần thiết phản ánh hao phí trong điều kiện bình thường của xã hội về kỹ thuật, tay nghề và cường độ lao động."
+  },
+  {
+    "id": 152,
+    "set": 11,
+    "chapter": "Chương 2",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Vì sao hàng hóa có đồng thời hai thuộc tính là giá trị sử dụng và giá trị?",
+    "options": [
+      "Vì trên thị trường luôn tồn tại đồng thời người mua và người bán",
+      "Vì hàng hóa nào cũng trải qua cả hai khâu sản xuất và vận tải",
+      "Vì lao động bao gồm lao động giản đơn và lao động phức tạp",
+      "Vì lao động sản xuất hàng hóa có tính hai mặt là lao động cụ thể và lao động trừu tượng"
+    ],
+    "answer": 3,
+    "explanation": "Tính chất hai mặt của lao động sản xuất hàng hóa trực tiếp quy định hai thuộc tính của hàng hóa: lao động cụ thể tạo giá trị sử dụng, lao động trừu tượng tạo giá trị."
+  },
+  {
+    "id": 153,
+    "set": 11,
+    "chapter": "Chương 2",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Trong quy luật giá trị, điều kiện để một người sản xuất hàng hóa thu được lợi thế và trở nên giàu có là:",
+    "options": [
+      "Sản xuất càng ít sản phẩm càng tốt để tránh cạnh tranh",
+      "Hao phí lao động cá biệt lớn hơn hao phí lao động xã hội cần thiết",
+      "Tăng giá bán cao hơn giá thị trường bất chấp chất lượng",
+      "Hao phí lao động cá biệt nhỏ hơn hao phí lao động xã hội cần thiết"
+    ],
+    "answer": 3,
+    "explanation": "Thị trường thừa nhận theo giá trị xã hội, nên người nào cải tiến kỹ thuật làm giá trị cá biệt nhỏ hơn giá trị xã hội sẽ có lãi lớn và giàu lên."
+  },
+  {
+    "id": 154,
+    "set": 11,
+    "chapter": "Chương 2",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Trong nền kinh tế thị trường, mối quan hệ tác động qua lại giữa cung và cầu thể hiện ở chỗ:",
+    "options": [
+      "Cung quyết định cầu về số lượng, chất lượng, cơ cấu; đồng thời cầu tác động kích thích hoặc thu hẹp cung",
+      "Chỉ có cầu quyết định cung, sản xuất không ảnh hưởng đến tiêu dùng",
+      "Giá cả không chịu tác động từ sự chênh lệch giữa cung và cầu",
+      "Cung và cầu vận động hoàn toàn độc lập, không liên quan nhau"
+    ],
+    "answer": 0,
+    "explanation": "Sản xuất (cung) quyết định đối tượng và quy mô tiêu dùng (cầu), nhưng tiêu dùng (cầu có khả năng thanh toán) lại định hướng và thúc đẩy sản xuất."
+  },
+  {
+    "id": 155,
+    "set": 11,
+    "chapter": "Chương 2",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Căn cứ vào tính chất và cơ chế vận hành, thị trường được phân chia thành những loại nào?",
+    "options": [
+      "Thị trường tự do, thị trường có điều tiết, thị trường cạnh tranh hoàn hảo và thị trường cạnh tranh không hoàn hảo (độc quyền)",
+      "Thị trường hàng hóa hữu hình và thị trường dịch vụ vô hình",
+      "Thị trường nội địa và thị trường quốc tế",
+      "Thị trường tư liệu sản xuất và thị trường tư liệu tiêu dùng"
+    ],
+    "answer": 0,
+    "explanation": "Phân loại theo tính chất và cơ chế vận hành gồm thị trường tự do, có điều tiết, cạnh tranh hoàn hảo và cạnh tranh không hoàn hảo."
+  },
+  {
+    "id": 156,
+    "set": 11,
+    "chapter": "Chương 2",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Giá trị của hàng hóa sức lao động phụ thuộc trực tiếp nhất vào yếu tố kinh tế nào sau đây?",
+    "options": [
+      "Năng suất lao động xã hội, nhất là trong các ngành sản xuất tư liệu sinh hoạt",
+      "Tỷ lệ phân chia giữa tư bản cố định và tư bản lưu động",
+      "Năng suất lao động cá biệt của riêng xí nghiệp đang thuê công nhân đó",
+      "Mức giá của các hàng hóa xa xỉ không phục vụ tái sản xuất sức lao động"
+    ],
+    "answer": 0,
+    "explanation": "Giá trị sức lao động được quy về giá trị các tư liệu sinh hoạt cần thiết nên chịu tác động trực tiếp nhất bởi năng suất lao động xã hội ở ngành sản xuất tư liệu sinh hoạt."
+  },
+  {
+    "id": 157,
+    "set": 11,
+    "chapter": "Chương 3",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Chi phí sản xuất tư bản chủ nghĩa (k = c + v) phản ánh những hao phí lao động nào của xã hội?",
+    "options": [
+      "Toàn bộ lao động quá khứ và toàn bộ lao động sống (c + v + m)",
+      "Chỉ hao mòn hữu hình của máy móc thiết bị (c1)",
+      "Chỉ hao phí lao động không công của công nhân (m)",
+      "Hao phí lao động quá khứ (c) và phần lao động sống được trả công (v)"
+    ],
+    "answer": 3,
+    "explanation": "Chi phí sản xuất k = c + v chỉ tính phần tư bản nhà tư bản ứng ra, bỏ qua phần lao động sống không công (m) nên về lượng luôn nhỏ hơn giá trị hàng hóa W."
+  },
+  {
+    "id": 158,
+    "set": 11,
+    "chapter": "Chương 3",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Khi cạnh tranh giữa các ngành dẫn tới bình quân hóa tỷ suất lợi nhuận, giá cả thị trường của hàng hóa sẽ vận động xoay quanh đại lượng nào?",
+    "options": [
+      "Giá trị tư bản khả biến (v)",
+      "Giá cả sản xuất (k + P̄)",
+      "Chi phí sản xuất cá biệt (k)",
+      "Mức địa tô chênh lệch"
+    ],
+    "answer": 1,
+    "explanation": "Trong giai đoạn cạnh tranh giữa các ngành phát triển, quy luật giá trị biểu hiện thành quy luật giá cả sản xuất và giá cả thị trường xoay quanh trục giá cả sản xuất."
+  },
+  {
+    "id": 159,
+    "set": 11,
+    "chapter": "Chương 3",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Cơ sở phát sinh của địa tô chênh lệch và địa tô tuyệt đối lần lượt gắn với loại độc quyền nào trong nông nghiệp?",
+    "options": [
+      "Cả hai loại địa tô đều hình thành do năng suất nông nghiệp cao hơn công nghiệp",
+      "Địa tô chênh lệch gắn với độc quyền tư hữu; địa tô tuyệt đối gắn với độc quyền kinh doanh",
+      "Cả hai loại địa tô đều chỉ xuất hiện trên ruộng đất tốt nhất",
+      "Địa tô chênh lệch gắn với độc quyền kinh doanh ruộng đất; địa tô tuyệt đối gắn với độc quyền tư hữu ruộng đất"
+    ],
+    "answer": 3,
+    "explanation": "Độc quyền kinh doanh ruộng đất theo kiểu TBCN trên đất tốt/trung bình tạo ra địa tô chênh lệch; độc quyền tư hữu ruộng đất tạo ra địa tô tuyệt đối trên mọi loại đất."
+  },
+  {
+    "id": 160,
+    "set": 11,
+    "chapter": "Chương 3",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Về bản chất, địa tô tuyệt đối được tính bằng phần chênh lệch giữa hai đại lượng nào trong nông nghiệp?",
+    "options": [
+      "Chênh lệch giữa doanh thu bán nông sản và chi phí phân bón",
+      "Chênh lệch giữa giá trị cá biệt của đất tốt và đất xấu nhất",
+      "Chênh lệch giữa giá trị nông sản và giá cả sản xuất chung của nông sản",
+      "Chênh lệch giữa tiền lương công nhân nông nghiệp và công nhân công nghiệp"
+    ],
+    "answer": 2,
+    "explanation": "Do cấu tạo hữu cơ trong nông nghiệp thấp hơn công nghiệp, giá trị nông sản cao hơn giá cả sản xuất chung; phần chênh lệch dôi ra ngoài lợi nhuận bình quân này là địa tô tuyệt đối."
+  },
+  {
+    "id": 161,
+    "set": 11,
+    "chapter": "Chương 3",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Trong các nhân tố ảnh hưởng đến tỷ suất lợi nhuận (p'), khi cấu tạo hữu cơ của tư bản (c/v) tăng lên (các yếu tố khác không đổi) thì p' sẽ biến đổi thế nào?",
+    "options": [
+      "Tỷ suất lợi nhuận (p') tăng lên tỷ lệ thuận",
+      "Tỷ suất lợi nhuận (p') tiến tới bằng tỷ suất giá trị thặng dư (m')",
+      "Tỷ suất lợi nhuận (p') không thay đổi",
+      "Tỷ suất lợi nhuận (p') giảm xuống"
+    ],
+    "answer": 3,
+    "explanation": "Vì p' = m' / (c/v + 1), khi c/v tăng mà m' không đổi thì mẫu số tăng nên tỷ suất lợi nhuận p' giảm (tỷ lệ nghịch với c/v)."
+  },
+  {
+    "id": 162,
+    "set": 11,
+    "chapter": "Chương 3",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Trong các nhân tố ảnh hưởng đến tỷ suất lợi nhuận (p'), khi tốc độ chu chuyển của tư bản (n) tăng lên hoặc tiết kiệm được tư bản bất biến (c) thì p' sẽ:",
+    "options": [
+      "Tăng lên",
+      "Bằng 0",
+      "Không thay đổi",
+      "Giảm xuống"
+    ],
+    "answer": 0,
+    "explanation": "Tăng tốc độ chu chuyển làm tăng khối lượng giá trị thặng dư trong năm, còn tiết kiệm tư bản bất biến làm giảm mẫu số (c + v), cả hai đều làm tăng p'."
+  },
+  {
+    "id": 163,
+    "set": 11,
+    "chapter": "Chương 3",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Điểm khác biệt cơ bản giữa tiền công danh nghĩa và tiền công thực tế của người lao động là gì?",
+    "options": [
+      "Tiền công thực tế không chịu ảnh hưởng của giá cả hàng hóa và lạm phát",
+      "Tiền công danh nghĩa là số tiền nhận được; tiền công thực tế là khối lượng tư liệu sinh hoạt và dịch vụ mua được bằng tiền công danh nghĩa đó",
+      "Tiền công danh nghĩa trả bằng hiện vật, còn tiền công thực tế trả bằng tiền mặt",
+      "Tiền công danh nghĩa luôn lớn hơn giá trị hàng hóa sức lao động; tiền công thực tế luôn nhỏ hơn"
+    ],
+    "answer": 1,
+    "explanation": "Tiền công thực tế phụ thuộc vào tiền công danh nghĩa và mức giá cả tư liệu sinh hoạt, phản ánh đúng mức sống thực tế của người lao động."
+  },
+  {
+    "id": 164,
+    "set": 11,
+    "chapter": "Chương 3",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Sự khác biệt giữa 'tư bản sử dụng' và 'tư bản tiêu dùng' trong quá trình sản xuất (nhân tố ảnh hưởng quy mô tích lũy) phát sinh chủ yếu từ bộ phận nào?",
+    "options": [
+      "Máy móc, thiết bị (tư bản cố định) tham gia toàn bộ vào sản xuất nhưng chỉ chuyển dần từng phần giá trị theo mức khấu hao",
+      "Nguyên, nhiên, vật liệu chuyển hết giá trị ngay trong một chu kỳ",
+      "Tiền lương trả cho công nhân làm thuê",
+      "Lợi nhuận thương nghiệp chia cho khâu bán lẻ"
+    ],
+    "answer": 0,
+    "explanation": "Máy móc tham gia toàn bộ công suất vào sản xuất nhưng chỉ tính hao mòn từng phần vào sản phẩm, tạo ra phần phục vụ không công giúp tăng quy mô tích lũy."
+  },
+  {
+    "id": 165,
+    "set": 11,
+    "chapter": "Chương 3",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Mối quan hệ giữa tuần hoàn tư bản và chu chuyển tư bản là gì?",
+    "options": [
+      "Chu chuyển tư bản không cần trải qua giai đoạn sản xuất",
+      "Chu chuyển tư bản là tuần hoàn tư bản được xét với tư cách quá trình định kỳ, lặp đi lặp lại và đổi mới theo thời gian",
+      "Hai khái niệm này đối lập hoàn toàn và loại trừ nhau",
+      "Tuần hoàn tư bản chỉ diễn ra trong thương nghiệp, còn chu chuyển chỉ diễn ra trong nông nghiệp"
+    ],
+    "answer": 1,
+    "explanation": "Tuần hoàn xét sự vận động qua 3 giai đoạn về mặt chất; chu chuyển xét tuần hoàn ấy lặp đi lặp lại liên tục về tốc độ và thời gian."
+  },
+  {
+    "id": 166,
+    "set": 11,
+    "chapter": "Chương 3",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Trong hai phương pháp sản xuất giá trị thặng dư, vì sao phương pháp sản xuất giá trị thặng dư tuyệt đối bị giới hạn chặt chẽ?",
+    "options": [
+      "Vì phương pháp này đòi hỏi phải tăng năng suất lao động xã hội rất cao",
+      "Vì bị giới hạn bởi sinh lý của người lao động, giới hạn 24 giờ trong ngày và sự đấu tranh phản kháng của giai cấp công nhân",
+      "Vì nhà tư bản không thể kéo dài giờ làm việc quá 4 giờ mỗi ngày",
+      "Vì giá trị sức lao động tự động giảm về 0 khi kéo dài ngày lao động"
+    ],
+    "answer": 1,
+    "explanation": "Kéo dài ngày lao động không thể vượt quá giới hạn sinh lý (ăn, ngủ, nghỉ), giới hạn tự nhiên 24 giờ và vấp phải phong trào đấu tranh đòi giảm giờ làm của công nhân."
+  },
+  {
+    "id": 167,
+    "set": 11,
+    "chapter": "Chương 1",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Nội dung cốt lõi của phương pháp trừu tượng hóa khoa học trong nghiên cứu Kinh tế chính trị Mác - Lênin là gì?",
+    "options": [
+      "Chỉ nghiên cứu các mô hình toán học tách rời hoàn toàn lịch sử xã hội",
+      "Thay thế hoàn toàn phương pháp duy vật biện chứng bằng thực nghiệm cơ học",
+      "Gạt bỏ các yếu tố ngẫu nhiên, tạm thời, gián tiếp để tách ra những dấu hiệu điển hình, bền vững, bản chất của đối tượng nghiên cứu",
+      "Ghi chép nguyên xi mọi hiện tượng bề ngoài mà không cần phân tích bản chất"
+    ],
+    "answer": 2,
+    "explanation": "Trừu tượng hóa khoa học giúp gạt bỏ những yếu tố ngẫu nhiên, tạm thời để nắm bắt bản chất và quy luật kinh tế khách quan."
+  },
+  {
+    "id": 168,
+    "set": 11,
+    "chapter": "Chương 4",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Trong giai đoạn chủ nghĩa tư bản độc quyền, vai trò mới nổi bật nhất của các ngân hàng độc quyền lớn là gì?",
+    "options": [
+      "Từ trung gian thanh toán và tín dụng đơn thuần trở thành người khống chế hầu hết hoạt động của nền kinh tế tư bản chủ nghĩa",
+      "Ngừng cho các tập đoàn công nghiệp vay vốn để chuyển sang nông nghiệp",
+      "Xóa bỏ hoàn toàn việc phát hành cổ phiếu và trái phiếu",
+      "Chỉ làm nhiệm vụ giữ hộ tiền mặt và đổi tiền lẻ cho người dân"
+    ],
+    "answer": 0,
+    "explanation": "Khi độc quyền hóa trong ngân hàng phát triển cao, ngân hàng lớn nắm nguồn vốn khổng lồ và thâm nhập sâu vào công nghiệp để khống chế nền kinh tế."
+  },
+  {
+    "id": 169,
+    "set": 11,
+    "chapter": "Chương 4",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Về lĩnh vực đầu tư và mục tiêu, xuất khẩu tư bản nhà nước khác với xuất khẩu tư bản tư nhân ở điểm nào?",
+    "options": [
+      "Tư bản nhà nước không bao giờ gắn với mục tiêu chính trị hay quân sự",
+      "Tư bản nhà nước hướng vào kết cấu hạ tầng với mục tiêu kinh tế - chính trị - quân sự; tư bản tư nhân hướng vào ngành chu chuyển vốn nhanh, lợi nhuận độc quyền cao",
+      "Tư bản nhà nước chỉ đầu tư vào ngành chu chuyển nhanh; tư bản tư nhân chỉ xây cầu đường miễn phí",
+      "Tư bản tư nhân chỉ thực hiện dưới hình thức viện trợ không hoàn lại (ODA)"
+    ],
+    "answer": 1,
+    "explanation": "Xuất khẩu tư bản nhà nước thường đổ vào hạ tầng để mở đường cho tư bản tư nhân và phục vụ mục tiêu chính trị - quân sự; tư bản tư nhân tìm ngành quay vòng nhanh, lãi cao."
+  },
+  {
+    "id": 170,
+    "set": 11,
+    "chapter": "Chương 4",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Trong trạng thái độc quyền, quan hệ cạnh tranh tồn tại dưới ba hình thái chủ yếu nào?",
+    "options": [
+      "Giữa tổ chức độc quyền với doanh nghiệp ngoài độc quyền; giữa các tổ chức độc quyền với nhau; và trong nội bộ các tổ chức độc quyền",
+      "Hoàn toàn không còn cạnh tranh trong nội bộ các tổ chức độc quyền",
+      "Chỉ còn cạnh tranh giữa các hộ sản xuất nông nghiệp cá thể",
+      "Chỉ diễn ra cạnh tranh giữa người tiêu dùng với nhà nước"
+    ],
+    "answer": 0,
+    "explanation": "Độc quyền không thủ tiêu cạnh tranh mà tạo ra 3 hình thái cạnh tranh gay gắt: với doanh nghiệp ngoài độc quyền, giữa các tổ chức độc quyền và ngay trong nội bộ chúng."
+  },
+  {
+    "id": 171,
+    "set": 11,
+    "chapter": "Chương 5",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Bốn nhân tố chủ yếu ảnh hưởng đến quan hệ lợi ích kinh tế trong nền kinh tế thị trường gồm:",
+    "options": [
+      "Chỉ phụ thuộc vào ý muốn chủ quan của doanh nghiệp lớn",
+      "Chỉ phụ thuộc vào tỷ giá hối đoái và giá vàng thế giới",
+      "Trình độ phát triển LLSX; địa vị của chủ thể trong hệ thống QHSX; chính sách phân phối thu nhập của Nhà nước; và hội nhập kinh tế quốc tế",
+      "Điều kiện thời tiết; mật độ dân số; số lượng ngân hàng; và tỷ lệ đô thị hóa"
+    ],
+    "answer": 2,
+    "explanation": "Quan hệ lợi ích kinh tế chịu tác động đồng thời của 4 nhân tố: LLSX, địa vị trong QHSX, chính sách phân phối của Nhà nước và hội nhập kinh tế quốc tế."
+  },
+  {
+    "id": 172,
+    "set": 11,
+    "chapter": "Chương 5",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Hai phương thức chủ yếu để thực hiện lợi ích kinh tế trong các quan hệ lợi ích cơ bản ở Việt Nam là:",
+    "options": [
+      "Thực hiện theo hình thức phân phối hiện vật cào bằng",
+      "Chỉ thực hiện theo mệnh lệnh hành chính bao cấp từ trung ương",
+      "Chỉ để thị trường tự phát điều tiết hoàn toàn không có chính sách xã hội",
+      "Thực hiện theo nguyên tắc thị trường và thực hiện theo chính sách của Nhà nước cùng vai trò của các tổ chức xã hội"
+    ],
+    "answer": 3,
+    "explanation": "Lợi ích kinh tế được thực hiện thông qua kết hợp hài hòa giữa nguyên tắc thị trường với chính sách điều tiết của Nhà nước và vai trò của các tổ chức xã hội."
+  },
+  {
+    "id": 173,
+    "set": 11,
+    "chapter": "Chương 6",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Trong tiến trình hội nhập kinh tế quốc tế của Việt Nam, lực lượng nào được xác định là lực lượng nòng cốt?",
+    "options": [
+      "Các hộ sản xuất tự cung tự túc",
+      "Doanh nghiệp và đội ngũ doanh nhân",
+      "Chỉ riêng các cơ quan ngoại giao ở nước ngoài",
+      "Chỉ các tổ chức phi chính phủ quốc tế"
+    ],
+    "answer": 1,
+    "explanation": "Hội nhập kinh tế quốc tế là sự nghiệp của toàn dân, trong đó Nhà nước kiến tạo môi trường còn doanh nghiệp và đội ngũ doanh nhân là lực lượng nòng cốt."
+  },
+  {
+    "id": 174,
+    "set": 11,
+    "chapter": "Chương 6",
+    "level": "Trung bình",
+    "time": 25,
+    "question": "Những đột phá của cuộc Cách mạng công nghiệp lần thứ tư (4.0) có xu hướng làm suy giảm lợi thế sản xuất truyền thống nào của các nước đang phát triển?",
+    "options": [
+      "Lợi thế về nguồn nhân lực công nghệ cao và đổi mới sáng tạo",
+      "Lợi thế nhân công giá rẻ, dồi dào và nguồn tài nguyên thiên nhiên thô",
+      "Lợi thế về sở hữu trí tuệ và dữ liệu lớn",
+      "Lợi thế về hạ tầng số và trí tuệ nhân tạo"
+    ],
+    "answer": 1,
+    "explanation": "Tự động hóa, robot và AI trong CMCN 4.0 làm giảm mạnh lợi thế cạnh tranh dựa trên lao động phổ thông giá rẻ và khai thác tài nguyên thô."
+  },
+  {
+    "id": 175,
+    "set": 12,
+    "chapter": "Chương 2",
+    "level": "Khó",
+    "time": 35,
+    "question": "Tổng giá cả hàng hóa lưu thông là 500 tỷ đồng, trong đó bán chịu 80 tỷ, khấu trừ nhau 40 tỷ, đến kỳ thanh toán 100 tỷ. Biết lượng tiền cần thiết cho lưu thông là 60 tỷ đồng. Số vòng luân chuyển trung bình của tiền tệ (V) là:",
+    "options": [
+      "6 vòng",
+      "10 vòng",
+      "8 vòng",
+      "12 vòng"
+    ],
+    "answer": 2,
+    "explanation": "Từ M = [P.Q - (G1 + G2) + G3] / V, tử số = 500 - (80 + 40) + 100 = 480 tỷ đồng. Suy ra V = 480 / 60 = 8 vòng."
+  },
+  {
+    "id": 176,
+    "set": 12,
+    "chapter": "Chương 2",
+    "level": "Khó",
+    "time": 35,
+    "question": "Lượng tiền cần thiết cho lưu thông trong năm là 40 tỷ đồng, nhưng Nhà nước phát hành 100 tỷ đồng tiền giấy vào lưu thông. Khi các yếu tố khác không đổi, mức giá cả chung và sức mua của 1 đồng tiền giấy thay đổi thế nào?",
+    "options": [
+      "Mức giá cả tăng 1,5 lần và sức mua giảm xuống còn 60%",
+      "Mức giá cả tăng 2,5 lần và sức mua của 1 đồng tiền giấy giảm xuống còn 40%",
+      "Mức giá cả tăng 2 lần và sức mua giảm xuống còn 50%",
+      "Mức giá cả không đổi vì tiền giấy do Nhà nước quy định"
+    ],
+    "answer": 1,
+    "explanation": "Lượng tiền phát hành gấp 100 / 40 = 2,5 lần lượng tiền cần thiết, nên mức giá cả hàng hóa tăng 2,5 lần và giá trị thực (sức mua) mỗi đồng tiền còn 40 / 100 = 40%."
+  },
+  {
+    "id": 177,
+    "set": 12,
+    "chapter": "Chương 2",
+    "level": "Khó",
+    "time": 35,
+    "question": "Trong 8 giờ, công nhân sản xuất 20 sản phẩm có tổng giá trị 100 USD. Nếu năng suất lao động tăng 25% (cường độ và thời gian làm việc không đổi), tổng giá trị trong ngày và giá trị 1 sản phẩm mới là:",
+    "options": [
+      "Tổng giá trị 80 USD; giá trị 1 sản phẩm 4 USD",
+      "Tổng giá trị 100 USD; giá trị 1 sản phẩm 4 USD",
+      "Tổng giá trị 125 USD; giá trị 1 sản phẩm 5 USD",
+      "Tổng giá trị 100 USD; giá trị 1 sản phẩm 3,75 USD"
+    ],
+    "answer": 1,
+    "explanation": "NSLĐ tăng 25% làm sản lượng tăng từ 20 lên 20 x 1,25 = 25 sản phẩm; tổng giá trị trong 8 giờ không đổi vẫn là 100 USD nên giá trị 1 sản phẩm còn 100 / 25 = 4 USD."
+  },
+  {
+    "id": 178,
+    "set": 12,
+    "chapter": "Chương 2",
+    "level": "Khó",
+    "time": 35,
+    "question": "Ban đầu trong ngày làm việc 10 giờ, công nhân tạo ra 20 sản phẩm với tổng giá trị 100 USD. Nếu ngày lao động giảm xuống còn 8 giờ nhưng cường độ lao động tăng 1,5 lần (NSLĐ không đổi), tổng giá trị trong ngày và giá trị 1 sản phẩm mới là:",
+    "options": [
+      "Tổng giá trị 120 USD; giá trị 1 sản phẩm 5 USD",
+      "Tổng giá trị 80 USD; giá trị 1 sản phẩm 5 USD",
+      "Tổng giá trị 150 USD; giá trị 1 sản phẩm 5 USD",
+      "Tổng giá trị 120 USD; giá trị 1 sản phẩm 4 USD"
+    ],
+    "answer": 0,
+    "explanation": "Ban đầu mỗi giờ tạo 10 USD và giá trị 1 sp = 100 / 20 = 5 USD. Khi giảm còn 8 giờ và CĐLĐ tăng 1,5 lần (NSLĐ không đổi), giá trị 1 sp vẫn là 5 USD, còn tổng giá trị là 10 x 8 x 1,5 = 120 USD (24 sp)."
+  },
+  {
+    "id": 179,
+    "set": 12,
+    "chapter": "Chương 2",
+    "level": "Khó",
+    "time": 35,
+    "question": "Trong 6 giờ, công nhân sản xuất 12 sản phẩm có tổng giá trị 72 USD. Nếu năng suất lao động tăng 1,5 lần đồng thời cường độ lao động tăng 2 lần (giờ làm vẫn 6 giờ), sản lượng và giá trị 1 sản phẩm mới là:",
+    "options": [
+      "36 sản phẩm; giá trị 1 sản phẩm 4 USD",
+      "24 sản phẩm; giá trị 1 sản phẩm 4 USD",
+      "36 sản phẩm; giá trị 1 sản phẩm 6 USD",
+      "36 sản phẩm; giá trị 1 sản phẩm 2 USD"
+    ],
+    "answer": 0,
+    "explanation": "Ban đầu giá trị 1 sp = 72 / 12 = 6 USD. NSLĐ tăng 1,5 lần và CĐLĐ tăng 2 lần làm sản lượng thành 12 x 1,5 x 2 = 36 sp; tổng giá trị tăng theo CĐLĐ thành 72 x 2 = 144 USD; giá trị 1 sp = 144 / 36 = 4 USD."
+  },
+  {
+    "id": 180,
+    "set": 12,
+    "chapter": "Chương 2",
+    "level": "Khó",
+    "time": 35,
+    "question": "Tổng giá cả hàng hóa lưu thông là 600 tỷ đồng, trong đó 20% bán chịu, 10% khấu trừ cho nhau, hàng hóa đến kỳ thanh toán là 60 tỷ đồng, tốc độ chu chuyển tiền tệ là 16 vòng/năm. Lượng tiền cần thiết cho lưu thông (M) là:",
+    "options": [
+      "26,25 tỷ đồng",
+      "45 tỷ đồng",
+      "37,5 tỷ đồng",
+      "30 tỷ đồng"
+    ],
+    "answer": 3,
+    "explanation": "G1 = 20% x 600 = 120 tỷ; G2 = 10% x 600 = 60 tỷ; G3 = 60 tỷ. Áp dụng M = [600 - (120 + 60) + 60] / 16 = 480 / 16 = 30 tỷ đồng."
+  },
+  {
+    "id": 181,
+    "set": 12,
+    "chapter": "Chương 2",
+    "level": "Khó",
+    "time": 35,
+    "question": "Trong 8 giờ, một lao động giản đơn tạo ra 16 sản phẩm có tổng giá trị 64 USD. Một chuyên gia có mức lao động phức tạp gấp 2,5 lần lao động giản đơn làm việc trong 8 giờ và có năng suất lao động tăng 2 lần sẽ tạo ra tổng giá trị và giá trị mỗi sản phẩm là:",
+    "options": [
+      "Tổng giá trị 160 USD; giá trị 1 sản phẩm 5 USD",
+      "Tổng giá trị 160 USD; giá trị 1 sản phẩm 10 USD",
+      "Tổng giá trị 64 USD; giá trị 1 sản phẩm 2 USD",
+      "Tổng giá trị 320 USD; giá trị 1 sản phẩm 10 USD"
+    ],
+    "answer": 0,
+    "explanation": "Lao động phức tạp gấp 2,5 lần tạo tổng giá trị trong 8 giờ là 64 x 2,5 = 160 USD (NSLĐ tăng không đổi tổng giá trị). NSLĐ tăng 2 lần cho sản lượng 16 x 2 = 32 sp, nên giá trị 1 sp = 160 / 32 = 5 USD."
+  },
+  {
+    "id": 182,
+    "set": 12,
+    "chapter": "Chương 2",
+    "level": "Khó",
+    "time": 35,
+    "question": "Vì sao mâu thuẫn giữa lao động tư nhân và lao động xã hội được coi là mâu thuẫn cơ bản của nền sản xuất hàng hóa giản đơn?",
+    "options": [
+      "Vì lao động tư nhân chỉ tạo ra giá trị sử dụng còn lao động xã hội không tạo ra giá trị",
+      "Vì trong sản xuất hàng hóa không tồn tại phân công lao động xã hội",
+      "Vì người sản xuất tự quyết định sản xuất độc lập (tính tư nhân) nhưng sản phẩm phải được thị trường thừa nhận qua trao đổi (tính xã hội), quyết định sự thành bại và chứa mầm mống khủng hoảng",
+      "Vì người sản xuất luôn bị Nhà nước chỉ định kế hoạch sản xuất chi tiết"
+    ],
+    "answer": 2,
+    "explanation": "Sự tách biệt kinh tế tạo tính tư nhân, còn phân công lao động xã hội tạo tính xã hội; khi sản phẩm không phù hợp nhu cầu thanh toán hoặc chi phí cá biệt quá cao, lao động tư nhân không được xã hội thừa nhận."
+  },
+  {
+    "id": 183,
+    "set": 12,
+    "chapter": "Chương 2",
+    "level": "Khó",
+    "time": 35,
+    "question": "Điểm giống và khác nhau về bản chất giữa hàng hóa thông thường với các yếu tố phái sinh như chứng khoán, chứng quyền là gì?",
+    "options": [
+      "Chứng khoán có giá trị sử dụng vật chất trực tiếp còn hàng hóa thông thường thì không",
+      "Cả hai đều có giá cả hoàn toàn tách rời nền sản xuất thực",
+      "Giống nhau ở chỗ đều có thể mua bán, có giá cả và mang lại thu nhập; khác nhau ở chỗ chứng khoán không do hao phí lao động trực tiếp tạo ra giá trị nội tại mà dựa trên chủ thể sản xuất kinh doanh thực",
+      "Chứng khoán chỉ xuất hiện trong nền kinh tế tự cấp tự túc"
+    ],
+    "answer": 2,
+    "explanation": "Chứng khoán là hàng hóa phái sinh (tư bản giả), mang lại thu nhập và giao dịch trên thị trường tài chính nhưng phải dựa trên nền tảng sản xuất kinh doanh thực của chủ thể phát hành."
+  },
+  {
+    "id": 184,
+    "set": 12,
+    "chapter": "Chương 3",
+    "level": "Khó",
+    "time": 35,
+    "question": "Một tư bản đầu tư 1.200.000 USD, trong đó mua tư liệu sản xuất hết 1.000.000 USD, thuê 500 công nhân với tỷ suất giá trị thặng dư m' = 250%. Lượng giá trị mới (v + m) do 1 công nhân tạo ra là:",
+    "options": [
+      "1.200 USD",
+      "1.000 USD",
+      "400 USD",
+      "1.400 USD"
+    ],
+    "answer": 3,
+    "explanation": "Tổng tư bản khả biến V = 1.200.000 - 1.000.000 = 200.000 USD, nên v của 1 công nhân = 200.000 / 500 = 400 USD. Với m' = 250%, m = 250% x 400 = 1.000 USD => giá trị mới v + m = 400 + 1.000 = 1.400 USD."
+  },
+  {
+    "id": 185,
+    "set": 12,
+    "chapter": "Chương 3",
+    "level": "Khó",
+    "time": 35,
+    "question": "Trong quá trình sản xuất, hao mòn máy móc thiết bị là 300.000 USD, chi phí nguyên nhiên vật liệu là 900.000 USD. Biết tổng giá trị sản phẩm là 3.000.000 USD và m' = 200%. Tư bản khả biến (v) và giá trị thặng dư (m) lần lượt là:",
+    "options": [
+      "v = 500.000 USD; m = 1.000.000 USD",
+      "v = 600.000 USD; m = 1.200.000 USD",
+      "v = 450.000 USD; m = 1.350.000 USD",
+      "v = 900.000 USD; m = 900.000 USD"
+    ],
+    "answer": 1,
+    "explanation": "c = 300.000 + 900.000 = 1.200.000 USD => v + m = 3.000.000 - 1.200.000 = 1.800.000 USD. Vì m' = 200% nên m = 2v => 3v = 1.800.000 => v = 600.000 USD và m = 1.200.000 USD."
+  },
+  {
+    "id": 186,
+    "set": 12,
+    "chapter": "Chương 3",
+    "level": "Khó",
+    "time": 35,
+    "question": "Xí nghiệp có 120 công nhân, 1 tháng sản xuất được 15.000 sản phẩm với chi phí tư bản bất biến c = 300.000 USD. Lương 1 tháng của 1 công nhân là 250 USD, m' = 300%. Giá trị 1 sản phẩm và khối lượng giá trị thặng dư (M) trong tháng là:",
+    "options": [
+      "Giá trị 1 sản phẩm 28 USD; M = 120.000 USD",
+      "Giá trị 1 sản phẩm 26 USD; M = 90.000 USD",
+      "Giá trị 1 sản phẩm 30 USD; M = 75.000 USD",
+      "Giá trị 1 sản phẩm 28 USD; M = 90.000 USD"
+    ],
+    "answer": 3,
+    "explanation": "V = 120 x 250 = 30.000 USD; M = 300% x 30.000 = 90.000 USD. Tổng giá trị W = 300.000 + 30.000 + 90.000 = 420.000 USD => giá trị 1 sản phẩm = 420.000 / 15.000 = 28 USD."
+  },
+  {
+    "id": 187,
+    "set": 12,
+    "chapter": "Chương 3",
+    "level": "Khó",
+    "time": 35,
+    "question": "Ban đầu ngày làm việc 10 giờ với tỷ suất giá trị thặng dư m' = 400%. Nếu ngày lao động giảm đi 2 giờ trong khi giá trị sức lao động không đổi, tỷ suất giá trị thặng dư mới là:",
+    "options": [
+      "300%",
+      "200%",
+      "350%",
+      "250%"
+    ],
+    "answer": 0,
+    "explanation": "Ban đầu t + t' = 10 và t'/t = 4 => t = 2 giờ, t' = 8 giờ. Khi ngày lao động giảm còn 8 giờ và t = 2 giờ không đổi => t' mới = 6 giờ => m' mới = (6 / 2) x 100% = 300%."
+  },
+  {
+    "id": 188,
+    "set": 12,
+    "chapter": "Chương 3",
+    "level": "Khó",
+    "time": 35,
+    "question": "Ngày làm việc 8 giờ, giá trị sức lao động của 1 giờ là 3 USD. Do thất nghiệp tăng, nhà tư bản giảm giá trị sức lao động mỗi giờ xuống còn 2 USD. Công nhân phải kéo dài ngày lao động thêm bao nhiêu giờ để nhận được tiền lương ngày như cũ?",
+    "options": [
+      "Thêm 6 giờ (lên 14 giờ)",
+      "Thêm 2 giờ (lên 10 giờ)",
+      "Thêm 4 giờ (lên 12 giờ)",
+      "Thêm 3 giờ (lên 11 giờ)"
+    ],
+    "answer": 2,
+    "explanation": "Tiền lương ngày ban đầu = 8 x 3 = 24 USD. Khi đơn giá giờ giảm còn 2 USD, để nhận đủ 24 USD công nhân phải làm 24 / 2 = 12 giờ, tức kéo dài thêm 12 - 8 = 4 giờ."
+  },
+  {
+    "id": 189,
+    "set": 12,
+    "chapter": "Chương 3",
+    "level": "Khó",
+    "time": 35,
+    "question": "Một xí nghiệp có thời gian 1 vòng chu chuyển tư bản là 3 tháng; mỗi vòng sử dụng tư bản khả biến v = 50.000 USD với m' = 150%. Tốc độ chu chuyển trong năm (n) và tổng khối lượng giá trị thặng dư thu được trong 1 năm là:",
+    "options": [
+      "n = 3 vòng/năm; M cả năm = 225.000 USD",
+      "n = 6 vòng/năm; M cả năm = 450.000 USD",
+      "n = 4 vòng/năm; M cả năm = 300.000 USD",
+      "n = 4 vòng/năm; M cả năm = 75.000 USD"
+    ],
+    "answer": 2,
+    "explanation": "Tốc độ chu chuyển n = 12 / 3 = 4 vòng/năm. Mỗi vòng tạo m = 150% x 50.000 = 75.000 USD => cả năm thu được M = 4 x 75.000 = 300.000 USD."
+  },
+  {
+    "id": 190,
+    "set": 12,
+    "chapter": "Chương 3",
+    "level": "Khó",
+    "time": 35,
+    "question": "Ba ngành sản xuất đều ứng trước tư bản 100 tỷ USD với cấu tạo hữu cơ c/v lần lượt là 7/3, 8/2 và 9/1; tỷ suất giá trị thặng dư đều là m' = 100%. Tỷ suất lợi nhuận bình quân (p'̄) và giá cả sản xuất ở mỗi ngành là:",
+    "options": [
+      "p'̄ = 20%; giá cả sản xuất = 120 tỷ USD",
+      "p'̄ = 30%; giá cả sản xuất = 130 tỷ USD",
+      "p'̄ = 25%; giá cả sản xuất = 125 tỷ USD",
+      "p'̄ = 15%; giá cả sản xuất = 115 tỷ USD"
+    ],
+    "answer": 0,
+    "explanation": "Tư bản khả biến 3 ngành lần lượt là 30, 20, 10 tỷ => với m' = 100%, tổng m = 30 + 20 + 10 = 60 tỷ trên tổng tư bản 300 tỷ. Suy ra p'̄ = (60 / 300) x 100% = 20% và giá cả sản xuất mỗi ngành = 100 + 20 = 120 tỷ USD."
+  },
+  {
+    "id": 191,
+    "set": 12,
+    "chapter": "Chương 3",
+    "level": "Khó",
+    "time": 35,
+    "question": "Xí nghiệp có tư bản ứng trước 800.000 USD với cấu tạo hữu cơ c/v = 3/1, m' = 150%. Nếu nhà tư bản dành 40% giá trị thặng dư để tích lũy tư bản, tổng tư bản ứng trước của xí nghiệp ở năm sau là:",
+    "options": [
+      "880.000 USD",
+      "1.100.000 USD",
+      "950.000 USD",
+      "920.000 USD"
+    ],
+    "answer": 3,
+    "explanation": "Với c + v = 800.000 và c/v = 3/1 => v = 200.000 USD. Giá trị thặng dư m = 150% x 200.000 = 300.000 USD; phần tích lũy 40% là 120.000 USD => tư bản năm sau = 800.000 + 120.000 = 920.000 USD."
+  },
+  {
+    "id": 192,
+    "set": 12,
+    "chapter": "Chương 3",
+    "level": "Khó",
+    "time": 35,
+    "question": "Tư bản công nghiệp ứng trước 800 triệu USD (c/v = 3/1, m' = 100%), tư bản thương nghiệp ứng trước 200 triệu USD để tiêu thụ hàng hóa. Tỷ suất lợi nhuận bình quân chung và lợi nhuận thương nghiệp thu được là:",
+    "options": [
+      "p'̄ = 20%; lợi nhuận thương nghiệp = 160 triệu USD",
+      "p'̄ = 20%; lợi nhuận thương nghiệp = 40 triệu USD",
+      "p'̄ = 25%; lợi nhuận thương nghiệp = 50 triệu USD",
+      "p'̄ = 15%; lợi nhuận thương nghiệp = 30 triệu USD"
+    ],
+    "answer": 1,
+    "explanation": "Tư bản công nghiệp có v = 800 / 4 = 200 triệu => m = 100% x 200 = 200 triệu USD. Tổng tư bản xã hội = 800 + 200 = 1.000 triệu => p'̄ = (200 / 1.000) x 100% = 20%. Lợi nhuận thương nghiệp = 20% x 200 = 40 triệu USD."
+  },
+  {
+    "id": 193,
+    "set": 12,
+    "chapter": "Chương 1",
+    "level": "Khó",
+    "time": 35,
+    "question": "Sự khác nhau căn bản giữa phương pháp logic kết hợp lịch sử trong Kinh tế chính trị Mác - Lênin với cách mô tả sự kiện kinh tế đơn thuần là gì?",
+    "options": [
+      "Chỉ chép lại niên biểu lịch sử theo thứ tự thời gian mà không khái quát thành phạm trù",
+      "Tách rời hoàn toàn lý luận kinh tế khỏi điều kiện lịch sử cụ thể",
+      "Chỉ áp dụng cho kinh tế học vi mô mà không áp dụng cho kinh tế chính trị",
+      "Nghiên cứu quá trình phát sinh, phát triển lịch sử của các hiện tượng kinh tế nhưng loại bỏ yếu tố ngẫu nhiên để rút ra tính tất yếu, quy luật vận động logic"
+    ],
+    "answer": 3,
+    "explanation": "Phương pháp logic kết hợp lịch sử cho phép khái quát tiến trình lịch sử kinh tế thành hệ thống phạm trù, quy luật phản ánh bản chất và xu hướng vận động khách quan."
+  },
+  {
+    "id": 194,
+    "set": 12,
+    "chapter": "Chương 4",
+    "level": "Khó",
+    "time": 35,
+    "question": "Độc quyền nhà nước trong chủ nghĩa tư bản là sự thống nhất của ba quá trình nào sau đây?",
+    "options": [
+      "Thu hẹp vai trò của nhà nước, quay về tự do cạnh tranh và đóng cửa xuất khẩu tư bản",
+      "Xóa bỏ độc quyền tư nhân, quốc hữu hóa toàn bộ ruộng đất và xóa bỏ cạnh tranh",
+      "Tăng sức mạnh của tổ chức độc quyền, tăng vai trò can thiệp kinh tế của nhà nước và kết hợp sức mạnh độc quyền tư nhân với nhà nước trong một cơ chế thống nhất",
+      "Tách rời hoàn toàn nhà nước khỏi nền kinh tế, giảm thuế về 0 và xóa bỏ ngân hàng trung ương"
+    ],
+    "answer": 2,
+    "explanation": "Độc quyền nhà nước kết hợp sức mạnh của các tổ chức độc quyền tư nhân với sức mạnh của nhà nước tư sản thành một cơ chế thống nhất phục vụ lợi ích tư bản độc quyền."
+  },
+  {
+    "id": 195,
+    "set": 12,
+    "chapter": "Chương 4",
+    "level": "Khó",
+    "time": 35,
+    "question": "Vì sao sở hữu nhà nước trong chủ nghĩa tư bản độc quyền nhà nước được xác định là 'sở hữu tập thể của giai cấp tư sản độc quyền' thay vì sở hữu công cộng của toàn dân?",
+    "options": [
+      "Vì mọi doanh nghiệp nhà nước ở các nước tư bản đều chia cổ tức đều cho người lao động",
+      "Vì sở hữu đó gánh chịu các lĩnh vực vốn lớn, rủi ro cao và làm chỗ dựa điều tiết vĩ mô nhằm bảo vệ, mở rộng địa bàn kiếm lợi nhuận cho các tập đoàn độc quyền tư nhân",
+      "Vì nhà nước tư sản không có ngân sách và không thu thuế",
+      "Vì nhà nước tư sản chỉ sở hữu tài nguyên thiên nhiên mà không can thiệp vào thị trường"
+    ],
+    "answer": 1,
+    "explanation": "Sở hữu nhà nước trong CNTB độc quyền nhà nước đóng vai trò chỗ dựa vật chất, chia sẻ rủi ro và tạo điều kiện di chuyển vốn có lợi cho tư bản độc quyền."
+  },
+  {
+    "id": 196,
+    "set": 12,
+    "chapter": "Chương 5",
+    "level": "Khó",
+    "time": 35,
+    "question": "Trong nội dung hoàn thiện thể chế về đầu tư vốn nhà nước và tài sản công ở Việt Nam, yêu cầu quan trọng nào cần thực hiện để sử dụng hiệu quả nguồn lực?",
+    "options": [
+      "Chuyển toàn bộ tài sản công sang bao cấp phi thị trường",
+      "Cấm doanh nghiệp nhà nước tham gia cạnh tranh bình đẳng trên thị trường",
+      "Gộp chung mọi tài sản công vào chi tiêu hành chính không cần hạch toán",
+      "Phân biệt rõ tài sản đưa vào kinh doanh với tài sản thực hiện mục tiêu chính sách xã hội, đồng thời bảo đảm công khai minh bạch"
+    ],
+    "answer": 3,
+    "explanation": "Phân tách rạch ròi giữa tài sản công phục vụ mục tiêu kinh doanh và tài sản thực hiện nhiệm vụ chính sách xã hội giúp hạch toán minh bạch, tránh thất thoát và nâng hiệu quả đầu tư."
+  },
+  {
+    "id": 197,
+    "set": 12,
+    "chapter": "Chương 5",
+    "level": "Khó",
+    "time": 35,
+    "question": "Để tạo lập môi trường thuận lợi cho các chủ thể tìm kiếm lợi ích kinh tế hợp pháp, Nhà nước cần đồng bộ ba nhóm điều kiện nào?",
+    "options": [
+      "Chỉ tập trung trợ cấp trực tiếp cho doanh nghiệp lớn mà bỏ qua hạ tầng",
+      "Hạn chế tối đa sự tham gia của kinh tế tư nhân và đầu tư nước ngoài",
+      "Môi trường pháp luật thông thoáng, đầu tư xây dựng kết cấu hạ tầng và tạo lập môi trường văn hóa phù hợp kinh tế thị trường",
+      "Chỉ cần ban hành mệnh lệnh hành chính áp đặt giá bán cho mọi ngành hàng"
+    ],
+    "answer": 2,
+    "explanation": "Nhà nước bảo vệ lợi ích hợp pháp và tạo môi trường phát triển thông qua đồng bộ pháp luật minh bạch, kết cấu hạ tầng hiện đại và văn hóa kinh doanh lành mạnh."
+  },
+  {
+    "id": 198,
+    "set": 12,
+    "chapter": "Chương 6",
+    "level": "Khó",
+    "time": 35,
+    "question": "Đặc trưng nổi bật của công nghiệp hóa ở Việt Nam thời kỳ trước Đổi mới (trước năm 1986, khởi đầu từ Đại hội III năm 1960) là gì?",
+    "options": [
+      "Tập trung hoàn toàn vào kinh tế số và trí tuệ nhân tạo",
+      "Mở cửa hội nhập sâu rộng vào chuỗi cung ứng toàn cầu ngay từ năm 1960",
+      "Bắt đầu từ kinh tế tư nhân phát triển mạnh ngành dệt xuất khẩu theo kiểu Anh",
+      "Tiến hành theo mô hình kinh tế kế hoạch hóa tập trung, khép kín, hướng nội và thiên về ưu tiên công nghiệp nặng"
+    ],
+    "answer": 3,
+    "explanation": "Trước Đổi mới 1986, Việt Nam áp dụng mô hình công nghiệp hóa kiểu Liên Xô cũ: kế hoạch hóa tập trung, khép kín, hướng nội và thiên về công nghiệp nặng."
+  },
+  {
+    "id": 199,
+    "set": 12,
+    "chapter": "Chương 6",
+    "level": "Khó",
+    "time": 35,
+    "question": "Trong tiến trình toàn cầu hóa diễn ra trên nhiều phương diện (kinh tế, chính trị, văn hóa, xã hội), phương diện nào giữ vai trò nổi trội và là động lực trung tâm nhất?",
+    "options": [
+      "Toàn cầu hóa phong tục tập quán",
+      "Toàn cầu hóa tôn giáo",
+      "Toàn cầu hóa kinh tế",
+      "Toàn cầu hóa ngôn ngữ"
+    ],
+    "answer": 2,
+    "explanation": "Toàn cầu hóa kinh tế là xu thế nổi trội nhất, vừa là trung tâm vừa là cơ sở và động lực thúc đẩy toàn cầu hóa trên các lĩnh vực khác."
+  },
+  {
+    "id": 200,
+    "set": 12,
+    "chapter": "Chương 6",
+    "level": "Khó",
+    "time": 35,
+    "question": "Để vừa phát triển lực lượng sản xuất vừa từng bước xây dựng nền kinh tế độc lập, tự chủ cao trong quá trình CNH, HĐH ở Việt Nam, cần chú trọng xây dựng và phát triển ngành công nghiệp nền tảng nào?",
+    "options": [
+      "Công nghiệp sản xuất tư liệu sản xuất (nền tảng kỹ thuật - công nghệ) gắn với ứng dụng khoa học công nghệ hiện đại",
+      "Chỉ khai thác xuất khẩu khoáng sản thô không qua chế biến",
+      "Chỉ tập trung gia công lắp ráp đơn giản phụ thuộc hoàn toàn linh kiện nhập khẩu",
+      "Thu hẹp công nghiệp chế biến chế tạo để quay về nông nghiệp tự cấp"
+    ],
+    "answer": 0,
+    "explanation": "Phát triển công nghiệp sản xuất tư liệu sản xuất gắn với khoa học công nghệ hiện đại giúp tăng năng lực nội sinh, giảm lệ thuộc đầu vào và củng cố nền kinh tế độc lập, tự chủ."
   }
 ]

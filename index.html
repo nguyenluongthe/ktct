@@ -8,8 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/mqtt@5.10.3/dist/mqtt.min.js"></script>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -504,9 +502,9 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, set, get, update, onValue, remove } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+    import { firebaseConfig } from "./firebase-config.js";
 
     const SET_LABELS = {
       '1': 'Bộ đề 1: Cốt lõi Hàng hóa, Tiền tệ & Giá trị thặng dư',
@@ -551,59 +549,26 @@
       return questionsPromise;
     }
 
-    // ==================== MULTI-ENGINE NETWORK (FIREBASE / MULTI-RELAY 443+WSS / PEERJS) ====================
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'ktct-duel-app';
-    const RELAY_CHANNEL_PREFIX = 'ktct_arena_v3_';
-    const ROOM_TTL_MS = 30 * 60 * 1000;
-    const RELAYS = [
-      { id: 'ntfy-443', label: 'Relay-443 (ntfy.sh)', type: 'ntfy', http: 'https://ntfy.sh', ws: 'wss://ntfy.sh' },
-      { id: 'hivemq-8884', label: 'HiveMQ-8884 (WSS)', type: 'mqtt', url: 'wss://broker.hivemq.com:8884/mqtt' },
-      { id: 'emqx-8084', label: 'EMQX-8084 (WSS)', type: 'mqtt', url: 'wss://broker.emqx.io:8084/mqtt' }
-    ];
-    const PEER_ICE_CONFIG = {
-      config: {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun.cloudflare.com:3478' }
-        ]
-      }
-    };
+    // ==================== FIREBASE REALTIME DATABASE (PORT 443) ====================
+    const ROOM_TTL_MS = 2 * 60 * 60 * 1000;
 
     function generateClientId() {
       if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
         return crypto.randomUUID();
       }
-      return 'cid-' + Math.random().toString(36).slice(2, 10) + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+      return 'cid-' + Math.random().toString(36).slice(2, 10) + '-' + Date.now().toString(36);
     }
 
     const myClientId = generateClientId();
-    let engine = 'none'; // 'firebase' | 'relay' | 'peerjs'
-    let db = null, auth = null, currentUser = null;
-    let peer = null, peerConn = null;
-
-    // Active relay channel state
-    let relayConn = null;
-    let activeRelayIdx = 0;
-    let hostHeartbeatId = null;
-    let guestJoinRetryId = null;
-    let msgSeq = 0;
+    let rtdb = null;
+    let firebaseReady = false;
 
     const connDot = document.getElementById('conn-dot');
     const connText = document.getElementById('conn-text');
     const debugBarEl = document.getElementById('net-debug-bar');
 
-    const netDebug = {
-      server: 'Chưa nối',
-      status: 'Sẵn sàng',
-      packet: 'Chưa có gói'
-    };
-
-    function updateNetDebug(patch = {}) {
-      Object.assign(netDebug, patch);
-      if (debugBarEl) {
-        debugBarEl.textContent = `[${netDebug.server}] ${netDebug.status} | ${netDebug.packet}`;
-      }
+    function updateNetDebug(text) {
+      if (debugBarEl) debugBarEl.textContent = text;
     }
 
     function detectInAppBrowser() {
@@ -613,351 +578,53 @@
       if (notice) notice.classList.toggle('hidden', !isInApp);
     }
 
-    function stopRelayTimers() {
-      if (hostHeartbeatId) { clearInterval(hostHeartbeatId); hostHeartbeatId = null; }
-      if (guestJoinRetryId) { clearInterval(guestJoinRetryId); guestJoinRetryId = null; }
+    function roomRef(code) {
+      return ref(rtdb, 'rooms/' + code);
     }
 
-    function cleanupRelay(notifyClose = false) {
-      stopRelayTimers();
-      if (relayConn) {
-        if (notifyClose && state.role === 'host') {
-          try { relayConn.publish({ type: 'ROOM_CLOSED' }); } catch {}
-        }
-        try { relayConn.close(); } catch {}
-        relayConn = null;
-      }
+    function isConfigFilled(cfg) {
+      return Boolean(cfg && cfg.apiKey && cfg.databaseURL && cfg.projectId);
     }
-
-    function openSingleRelay(relayCfg, roomCode, onMessage) {
-      const topic = RELAY_CHANNEL_PREFIX + roomCode.toLowerCase();
-      const seenMsgKeys = new Set();
-      let closed = false;
-
-      const dispatchIfNew = (rawStr) => {
-        if (!rawStr || closed) return;
-        let msg;
-        try { msg = JSON.parse(rawStr); } catch { return; }
-        if (!msg || typeof msg !== 'object') return;
-        if (msg.senderId === myClientId) return;
-        const key = `${msg.senderId || ''}:${msg.seq || ''}:${msg.ts || ''}:${msg.type || ''}`;
-        if (seenMsgKeys.has(key)) return;
-        seenMsgKeys.add(key);
-        if (seenMsgKeys.size > 400) {
-          const first = seenMsgKeys.values().next().value;
-          seenMsgKeys.delete(first);
-        }
-        onMessage(msg);
-      };
-
-      const wrapMsg = (obj) => JSON.stringify({
-        ...obj,
-        senderId: myClientId,
-        seq: ++msgSeq,
-        ts: Date.now()
-      });
-
-      if (relayCfg.type === 'ntfy') {
-        return new Promise((resolve, reject) => {
-          let ws = null;
-          let pollTimer = null;
-          let reconnectTimer = null;
-          let settled = false;
-          let usingPollFallback = false;
-
-          const startHttpPollFallback = () => {
-            if (usingPollFallback || closed) return;
-            usingPollFallback = true;
-            updateNetDebug({ server: relayCfg.label, status: 'HTTP-443 Poll OK' });
-            const pollOnce = async () => {
-              if (closed) return;
-              try {
-                const res = await fetch(`${relayCfg.http}/${topic}/json?poll=1&since=45s`, { cache: 'no-store' });
-                if (!res.ok) return;
-                const text = await res.text();
-                for (const line of text.split('\n')) {
-                  if (!line.trim()) continue;
-                  try {
-                    const env = JSON.parse(line);
-                    if (env.event === 'message' && env.message) dispatchIfNew(env.message);
-                  } catch {}
-                }
-              } catch (err) {
-                updateNetDebug({ status: `Poll lỗi: ${err.message || 'mạng'}` });
-              }
-            };
-            pollOnce();
-            pollTimer = setInterval(pollOnce, 1500);
-          };
-
-          const openWs = (isReconnect = false) => {
-            if (closed) return;
-            updateNetDebug({ server: relayCfg.label, status: isReconnect ? 'Đang nối lại WSS...' : 'Đang nối WSS-443...' });
-            try {
-              ws = new WebSocket(`${relayCfg.ws}/${topic}/ws?since=10m`);
-            } catch (err) {
-              if (!settled) {
-                settled = true;
-                startHttpPollFallback();
-                resolve(api);
-              }
-              return;
-            }
-
-            const connectTimer = setTimeout(() => {
-              if (!settled) {
-                settled = true;
-                try { ws.close(); } catch {}
-                // Test HTTP-443 reachability before giving up on ntfy
-                fetch(`${relayCfg.http}/${topic}/json?poll=1&since=5s`, { cache: 'no-store' })
-                  .then(r => {
-                    if (r.ok) {
-                      startHttpPollFallback();
-                      resolve(api);
-                    } else {
-                      reject(new Error(`HTTP ${r.status}`));
-                    }
-                  })
-                  .catch(err => reject(err));
-              }
-            }, 6000);
-
-            ws.onopen = () => {
-              clearTimeout(connectTimer);
-              if (pollTimer) { clearInterval(pollTimer); pollTimer = null; usingPollFallback = false; }
-              updateNetDebug({ server: relayCfg.label, status: 'Đã kết nối (WSS-443)' });
-              if (!settled) {
-                settled = true;
-                resolve(api);
-              }
-            };
-
-            ws.onmessage = (ev) => {
-              try {
-                const env = JSON.parse(ev.data);
-                if (env.event === 'message' && env.message) {
-                  dispatchIfNew(env.message);
-                }
-              } catch {}
-            };
-
-            ws.onerror = () => {
-              updateNetDebug({ server: relayCfg.label, status: 'Lỗi WSS-443' });
-            };
-
-            ws.onclose = () => {
-              clearTimeout(connectTimer);
-              if (closed) return;
-              if (!settled) {
-                settled = true;
-                fetch(`${relayCfg.http}/${topic}/json?poll=1&since=5s`, { cache: 'no-store' })
-                  .then(r => {
-                    if (r.ok) {
-                      startHttpPollFallback();
-                      resolve(api);
-                    } else {
-                      reject(new Error(`WS closed / HTTP ${r.status}`));
-                    }
-                  })
-                  .catch(err => reject(err));
-                return;
-              }
-              updateNetDebug({ server: relayCfg.label, status: 'Mất WSS, đang nối lại...' });
-              clearTimeout(reconnectTimer);
-              reconnectTimer = setTimeout(() => openWs(true), 1500);
-            };
-          };
-
-          const api = {
-            relayCfg,
-            isConnected: () => usingPollFallback || (ws && ws.readyState === WebSocket.OPEN),
-            publish: async (obj) => {
-              if (closed) return;
-              const body = wrapMsg(obj);
-              try {
-                const res = await fetch(`${relayCfg.http}/${topic}`, {
-                  method: 'POST',
-                  body
-                });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-              } catch (err) {
-                updateNetDebug({ status: `Gửi lỗi: ${err.message || 'mạng'}` });
-              }
-            },
-            reconnect: () => {
-              if (closed) return;
-              if (!ws || ws.readyState !== WebSocket.OPEN) {
-                try { if (ws) ws.close(); } catch {}
-                openWs(true);
-              }
-            },
-            close: () => {
-              closed = true;
-              clearTimeout(reconnectTimer);
-              if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-              if (ws) { try { ws.close(); } catch {} ws = null; }
-            }
-          };
-
-          openWs(false);
-        });
-      }
-
-      // MQTT over WSS fallback (HiveMQ-8884 / EMQX-8084)
-      return new Promise((resolve, reject) => {
-        if (typeof window.mqtt === 'undefined') {
-          reject(new Error('MQTT SDK chưa tải'));
-          return;
-        }
-        updateNetDebug({ server: relayCfg.label, status: 'Đang nối MQTT WSS...' });
-        const client = window.mqtt.connect(relayCfg.url, {
-          clientId: 'ktct-' + myClientId,
-          clean: true,
-          keepalive: 25,
-          reconnectPeriod: 1500,
-          connectTimeout: 6000
-        });
-        let settled = false;
-        const timer = setTimeout(() => {
-          if (!settled) {
-            settled = true;
-            try { client.end(true); } catch {}
-            reject(new Error(`${relayCfg.label} timeout`));
-          }
-        }, 6500);
-
-        const api = {
-          relayCfg,
-          isConnected: () => !closed && client.connected,
-          publish: (obj) => {
-            if (closed || !client.connected) return;
-            client.publish(topic, wrapMsg(obj), { qos: 1, retain: false });
-          },
-          reconnect: () => {
-            if (!closed && !client.connected) {
-              try { client.reconnect(); } catch {}
-            }
-          },
-          close: () => {
-            closed = true;
-            try { client.end(true); } catch {}
-          }
-        };
-
-        client.on('connect', () => {
-          clearTimeout(timer);
-          client.subscribe(topic, { qos: 1 });
-          updateNetDebug({ server: relayCfg.label, status: 'Đã kết nối (MQTT WSS)' });
-          if (!settled) {
-            settled = true;
-            resolve(api);
-          }
-        });
-
-        client.on('message', (t, buf) => {
-          if (t === topic) dispatchIfNew(buf.toString());
-        });
-
-        client.on('error', (err) => {
-          updateNetDebug({ server: relayCfg.label, status: `Lỗi: ${err.message || 'WSS'}` });
-          if (!settled) {
-            settled = true;
-            clearTimeout(timer);
-            try { client.end(true); } catch {}
-            reject(err);
-          }
-        });
-
-        client.on('offline', () => {
-          if (!closed) updateNetDebug({ server: relayCfg.label, status: 'Mất kết nối, đang nối lại...' });
-        });
-      });
-    }
-
-    async function connectRelayWithFallback(roomCode, onMessage, preferredIdx = null) {
-      const order = [];
-      if (preferredIdx !== null && preferredIdx >= 0 && preferredIdx < RELAYS.length) {
-        order.push(preferredIdx);
-      }
-      for (let i = 0; i < RELAYS.length; i++) {
-        if (!order.includes(i)) order.push(i);
-      }
-      let lastErr = null;
-      for (const idx of order) {
-        try {
-          const conn = await openSingleRelay(RELAYS[idx], roomCode, onMessage);
-          activeRelayIdx = idx;
-          return conn;
-        } catch (err) {
-          lastErr = err;
-          updateNetDebug({ server: RELAYS[idx].label, status: `Thất bại (${err.message || 'timeout'}), đổi server...` });
-        }
-      }
-      throw lastErr || new Error('Không nối được máy chủ Relay nào');
-    }
-
-    function handleNetworkResume() {
-      if (engine === 'relay' && relayConn && state.roomCode) {
-        relayConn.reconnect();
-        setTimeout(() => {
-          if (!relayConn || !state.roomCode) return;
-          if (state.role === 'host' && state.roomData) {
-            relayConn.publish({ type: 'STATE', payload: state.roomData });
-            updateNetDebug({ packet: 'Đã đồng bộ lại STATE (host)' });
-          } else if (state.role === 'guest') {
-            relayConn.publish({ type: 'SYNC_REQUEST', guestId: myClientId });
-            updateNetDebug({ packet: 'Đã gửi SYNC_REQUEST (guest)' });
-          }
-        }, 600);
-      }
-      if (engine === 'peerjs' && peer && peer.disconnected && !peer.destroyed) {
-        try { peer.reconnect(); } catch {}
-      }
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') handleNetworkResume();
-    });
-    window.addEventListener('online', () => {
-      showToast('Đã có mạng trở lại, đang đồng bộ phòng...');
-      handleNetworkResume();
-    });
 
     async function initNetwork() {
       detectInAppBrowser();
-      // 1. Try Firebase if environment provides config
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        try {
-          const firebaseConfig = JSON.parse(__firebase_config);
-          const app = initializeApp(firebaseConfig);
-          auth = getAuth(app);
-          db = getFirestore(app);
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            const cred = await signInWithCustomToken(auth, __initial_auth_token);
-            currentUser = cred.user;
-          } else {
-            const cred = await signInAnonymously(auth);
-            currentUser = cred.user;
-          }
-          engine = 'firebase';
-          connDot.className = 'w-2 h-2 rounded-full bg-ok';
-          connText.textContent = 'Trực tuyến (Cloud)';
-          updateNetDebug({ server: 'Firebase', status: 'Đã kết nối', packet: 'Sẵn sàng' });
-          return;
-        } catch (err) {
-          console.warn('Firebase fallback:', err);
-        }
+      if (!isConfigFilled(firebaseConfig)) {
+        firebaseReady = false;
+        connDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        connText.textContent = 'Chưa cấu hình Firebase';
+        updateNetDebug('[Firebase RTDB] Chưa điền firebaseConfig trong firebase-config.js (Đấu chung máy vẫn dùng bình thường)');
+        return;
       }
 
-      // 2. Primary static-host engine: Multi-Relay (Port 443 ntfy.sh + HiveMQ/EMQX WSS fallback)
-      engine = 'relay';
-      connDot.className = 'w-2 h-2 rounded-full bg-ok';
-      connText.textContent = 'Trực tuyến (Relay 443)';
-      updateNetDebug({ server: RELAYS[0].label, status: 'Sẵn sàng (Port 443)', packet: `ID:${myClientId.slice(0, 6)}` });
-    }
+      try {
+        const app = initializeApp(firebaseConfig);
+        rtdb = getDatabase(app);
+        firebaseReady = true;
+        connDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        connText.textContent = 'Đang kết nối...';
+        updateNetDebug('[Firebase RTDB] Đang kết nối qua cổng 443...');
 
-    function roomDocRef(code) {
-      return doc(db, 'artifacts', appId, 'public', 'data', 'ktct_rooms', code);
+        onValue(ref(rtdb, '.info/connected'), (snap) => {
+          const connected = snap.val() === true;
+          if (connected) {
+            connDot.className = 'w-2 h-2 rounded-full bg-ok';
+            connText.textContent = 'Trực tuyến (Firebase)';
+            updateNetDebug(state.roomCode
+              ? `[Firebase RTDB] Đã kết nối (443) | rooms/${state.roomCode}`
+              : '[Firebase RTDB] Đã kết nối (443) | Sẵn sàng tạo/vào phòng');
+          } else {
+            connDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+            connText.textContent = 'Đang nối lại...';
+            updateNetDebug('[Firebase RTDB] Mất kết nối tạm thời, đang tự động nối lại...');
+          }
+        });
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        firebaseReady = false;
+        connDot.className = 'w-2 h-2 rounded-full bg-err';
+        connText.textContent = 'Lỗi Firebase';
+        updateNetDebug(`[Firebase RTDB] Lỗi khởi tạo: ${err.message || 'kiểm tra firebase-config.js'}`);
+      }
     }
 
     function loadPlayedIds() {
@@ -1186,12 +853,6 @@
       return match ? match[1].toUpperCase() : null;
     }
 
-    function getRelayIdxFromHash() {
-      const hash = window.location.hash || '';
-      const match = hash.match(/[&?]r=(\d+)/i);
-      return match ? parseInt(match[1], 10) : null;
-    }
-
     function checkHashRoute() {
       const code = getRoomCodeFromHash();
       if (code && !state.roomCode) {
@@ -1243,38 +904,43 @@
       formCreate.classList.add('hidden');
     });
 
-    // ==================== UNIFIED REMOTE SYNC (FIREBASE + MULTI-RELAY + PEERJS) ====================
+    // ==================== FIREBASE REALTIME ROOM SYNC (rooms/{roomCode}) ====================
     async function syncRoomUpdate(patch) {
-      if (engine === 'firebase') {
-        await updateDoc(roomDocRef(state.roomCode), patch);
-      } else if (engine === 'relay') {
-        if (state.role === 'host') {
-          state.roomData = { ...state.roomData, ...patch };
-          if (state.roomData.status !== 'waiting' && hostHeartbeatId) {
-            clearInterval(hostHeartbeatId);
-            hostHeartbeatId = null;
-          }
-          if (relayConn) {
-            relayConn.publish({ type: 'STATE', payload: state.roomData });
-            updateNetDebug({ packet: `Đã gửi STATE (${state.roomData.status})` });
-          }
-          handleRoomUpdate(state.roomData);
-        }
-      } else if (engine === 'peerjs') {
-        if (state.role === 'host') {
-          state.roomData = { ...state.roomData, ...patch };
-          if (peerConn && peerConn.open) {
-            peerConn.send({ type: 'STATE', payload: state.roomData });
-          }
-          handleRoomUpdate(state.roomData);
-        }
+      if (!firebaseReady || !state.roomCode) return;
+      await update(roomRef(state.roomCode), {
+        ...patch,
+        updatedAt: Date.now()
+      });
+    }
+
+    function subscribeRoom(code) {
+      if (state.roomUnsub) {
+        state.roomUnsub();
+        state.roomUnsub = null;
       }
+      state.roomUnsub = onValue(roomRef(code), (snap) => {
+        if (!snap.exists()) {
+          if (state.roomCode === code) {
+            showToast('Chủ phòng đã đóng phòng');
+            leaveToLobby();
+          }
+          return;
+        }
+        const data = snap.val();
+        state.roomData = data;
+        updateNetDebug(`[Firebase RTDB] rooms/${code} | status: ${data.status}`);
+        handleRoomUpdate(data);
+      }, (err) => {
+        console.error('Firebase onValue error:', err);
+        updateNetDebug(`[Firebase RTDB] Lỗi đồng bộ: ${err.message || 'permission_denied'}`);
+        showToast('Mất kết nối đồng bộ Firebase');
+      });
     }
 
     // Create Room
     document.getElementById('btn-create-room').addEventListener('click', async () => {
-      if (engine === 'none') {
-        showToast('Không có kết nối mạng để tạo phòng');
+      if (!firebaseReady) {
+        showToast('Hãy dán firebaseConfig vào tệp firebase-config.js trước khi đấu online');
         return;
       }
       const hostName = document.getElementById('host-name').value.trim() || 'Người chơi 1';
@@ -1291,139 +957,54 @@
         return;
       }
 
-      const initialData = {
+      const now = Date.now();
+      const initialRoom = {
         roomCode: code,
         status: 'waiting',
         setKey,
-        questionOrder: buildQuestionIndices(setKey, count),
+        questionIds: buildQuestionIndices(setKey, count),
         currentIndex: 0,
         questionStartTime: 0,
-        hostId: currentUser ? currentUser.uid : 'host-' + code,
-        hostName,
-        hostScore: 0, hostCorrect: 0, hostStreak: 0, hostMaxStreak: 0,
-        hostAnswer: null, hostTime: null, hostLastDelta: 0,
-        guestId: null, guestName: null,
-        guestScore: 0, guestCorrect: 0, guestStreak: 0, guestMaxStreak: 0,
-        guestAnswer: null, guestTime: null, guestLastDelta: 0,
+        host: {
+          id: myClientId,
+          name: hostName,
+          score: 0,
+          correct: 0,
+          streak: 0,
+          maxStreak: 0,
+          lastDelta: 0
+        },
+        guest: null,
+        answers: { host: null, guest: null },
+        scores: { host: 0, guest: 0 },
         historyJson: '[]',
-        createdAt: Date.now()
+        createdAt: now,
+        updatedAt: now
       };
 
-      state.mode = 'remote';
-      state.role = 'host';
-      state.roomCode = code;
-      state.scoredIndex = -1;
-
-      if (engine === 'firebase') {
-        try {
-          await setDoc(roomDocRef(code), initialData);
-          subscribeFirebaseRoom(code);
-          setupWaitingRoom(code, setKey);
-          showScreen('waiting');
-        } catch (err) {
-          console.error(err);
-          showToast('Không thể tạo phòng');
-        } finally {
-          btn.disabled = false;
-        }
-      } else if (engine === 'relay') {
-        cleanupRelay(false);
-        try {
-          state.roomData = initialData;
-          updateNetDebug({ packet: `Đang mở phòng ${code}...` });
-          relayConn = await connectRelayWithFallback(code, (msg) => {
-            if (!state.roomData) return;
-            if (msg.type === 'JOIN_REQUEST') {
-              const reqId = msg.guestId || msg.senderId || ('guest-' + Date.now());
-              const reqName = msg.guestName || 'Người chơi 2';
-              if (state.roomData.guestId && state.roomData.guestId !== reqId) {
-                relayConn.publish({ type: 'JOIN_REJECT', guestId: reqId, message: 'Phòng đã đủ 2 người chơi.' });
-                return;
-              }
-              if (state.roomData.status !== 'waiting' && state.roomData.guestId !== reqId) {
-                relayConn.publish({ type: 'JOIN_REJECT', guestId: reqId, message: 'Trận đấu đã bắt đầu.' });
-                return;
-              }
-              state.roomData = { ...state.roomData, guestId: reqId, guestName: reqName };
-              relayConn.publish({ type: 'JOIN_ACK', guestId: reqId, payload: state.roomData });
-              relayConn.publish({ type: 'STATE', payload: state.roomData });
-              updateNetDebug({ packet: `Đã nhận JOIN_REQUEST -> gửi JOIN_ACK (${reqName})` });
-              handleRoomUpdate(state.roomData);
-            } else if (msg.type === 'SYNC_REQUEST') {
-              relayConn.publish({ type: 'STATE', payload: state.roomData });
-              updateNetDebug({ packet: 'Đã phản hồi SYNC_REQUEST' });
-            } else if (msg.type === 'ANSWER' && state.roomData.status === 'playing') {
-              if (msg.currentIndex === state.roomData.currentIndex && state.roomData.guestAnswer === null) {
-                syncRoomUpdate({ guestAnswer: msg.idx, guestTime: msg.elapsed });
-              }
-            } else if (msg.type === 'LEAVE' && state.roomData.guestId === msg.guestId) {
-              showToast('Đối thủ đã rời phòng');
-            }
-          });
-
-          // Broadcast initial state + heartbeat every 2s while waiting
-          relayConn.publish({ type: 'STATE', payload: state.roomData });
-          updateNetDebug({ packet: `Đã phát gói tạo phòng ${code} (nhịp tim 2s)` });
-          hostHeartbeatId = setInterval(() => {
-            if (relayConn && state.roomData && state.roomData.status === 'waiting') {
-              relayConn.publish({ type: 'HEARTBEAT', payload: state.roomData });
-            }
-          }, 2000);
-
-          setupWaitingRoom(code, setKey);
-          handleRoomUpdate(initialData);
-        } catch (err) {
-          console.error('Relay create room error:', err);
-          updateNetDebug({ status: `Lỗi tạo phòng: ${err.message || 'timeout'}` });
-          showToast('Không thể kết nối máy chủ phòng, vui lòng thử lại');
-        } finally {
-          btn.disabled = false;
-        }
-      } else if (engine === 'peerjs') {
-        cleanupPeer();
-        peer = new window.Peer('ktct-room-' + code, PEER_ICE_CONFIG);
-        peer.on('open', () => {
-          btn.disabled = false;
-          state.roomData = initialData;
-          setupWaitingRoom(code, setKey);
-          handleRoomUpdate(initialData);
-        });
-        peer.on('disconnected', () => {
-          if (peer && !peer.destroyed) {
-            try { peer.reconnect(); } catch {}
-          }
-        });
-        peer.on('connection', (conn) => {
-          if (peerConn && peerConn.open) {
-            conn.on('open', () => conn.send({ type: 'ERROR', message: 'Phòng đã đủ 2 người chơi.' }));
-            return;
-          }
-          peerConn = conn;
-          conn.on('data', (msg) => {
-            if (msg.type === 'JOIN') {
-              syncRoomUpdate({ guestId: 'guest-' + Date.now(), guestName: msg.guestName || 'Người chơi 2' });
-            } else if (msg.type === 'ANSWER' && state.roomData && state.roomData.status === 'playing') {
-              if (state.roomData.guestAnswer === null) {
-                syncRoomUpdate({ guestAnswer: msg.idx, guestTime: msg.elapsed });
-              }
-            }
-          });
-          conn.on('close', () => {
-            showToast('Đối thủ đã rời phòng');
-          });
-        });
-        peer.on('error', (err) => {
-          console.error(err);
-          btn.disabled = false;
-          showToast('Lỗi kết nối P2P, vui lòng thử lại');
-        });
+      try {
+        await set(roomRef(code), initialRoom);
+        state.mode = 'remote';
+        state.role = 'host';
+        state.roomCode = code;
+        state.scoredIndex = -1;
+        state.roomData = initialRoom;
+        setupWaitingRoom(code, setKey);
+        subscribeRoom(code);
+        showScreen('waiting');
+      } catch (err) {
+        console.error('Create room error:', err);
+        showToast('Không thể tạo phòng trên Firebase (kiểm tra Rules / databaseURL)');
+        updateNetDebug(`[Firebase RTDB] Lỗi tạo phòng: ${err.message || 'unknown'}`);
+      } finally {
+        btn.disabled = false;
       }
     });
 
-    // Join Room
+    // Join Room (works instantly even if Host switched to Zalo/Messenger)
     async function joinRoomByCode(code, guestName, errEl, btnEl) {
-      if (engine === 'none') {
-        errEl.textContent = 'Không có kết nối mạng.';
+      if (!firebaseReady) {
+        errEl.textContent = 'Chưa cấu hình Firebase (hãy dán firebaseConfig vào firebase-config.js).';
         errEl.classList.remove('hidden');
         return;
       }
@@ -1447,195 +1028,58 @@
 
       const cleanName = guestName.trim() || 'Người chơi 2';
 
-      if (engine === 'firebase') {
-        try {
-          const snap = await getDoc(roomDocRef(cleanCode));
-          if (!snap.exists()) {
-            errEl.textContent = 'Phòng không tồn tại.';
-            errEl.classList.remove('hidden');
-            return;
-          }
-          const data = snap.data();
-          if (data.guestId && data.guestId !== currentUser.uid) {
-            errEl.textContent = 'Phòng đã đủ 2 người chơi.';
-            errEl.classList.remove('hidden');
-            return;
-          }
-          if (data.status !== 'waiting' && data.guestId !== currentUser.uid) {
-            errEl.textContent = 'Trận đấu đã bắt đầu.';
-            errEl.classList.remove('hidden');
-            return;
-          }
-
-          await updateDoc(roomDocRef(cleanCode), {
-            guestId: currentUser.uid,
-            guestName: cleanName
-          });
-
-          state.mode = 'remote';
-          state.role = 'guest';
-          state.roomCode = cleanCode;
-          subscribeFirebaseRoom(cleanCode);
-          setupWaitingRoom(cleanCode, data.setKey);
-          showScreen('waiting');
-        } catch (err) {
-          console.error(err);
-          errEl.textContent = 'Lỗi kết nối khi vào phòng.';
+      try {
+        const snap = await get(roomRef(cleanCode));
+        if (!snap.exists()) {
+          errEl.textContent = 'Không tìm thấy phòng hoặc chủ phòng đã đóng phòng.';
           errEl.classList.remove('hidden');
-        } finally {
-          btnEl.disabled = false;
+          return;
         }
-      } else if (engine === 'relay') {
-        cleanupRelay(false);
-        try {
-          const preferredIdx = getRelayIdxFromHash();
-          let joined = false;
-          let sawRoomPacket = false;
-
-          const joinTimeout = setTimeout(() => {
-            if (!joined) {
-              stopRelayTimers();
-              btnEl.disabled = false;
-              const reason = sawRoomPacket
-                ? 'Đã thấy phòng nhưng chủ phòng không phản hồi (chủ phòng có thể đang ẩn tab).'
-                : 'Không tìm thấy phòng hoặc chủ phòng đã thoát.';
-              errEl.textContent = reason;
-              errEl.classList.remove('hidden');
-              updateNetDebug({ status: 'Timeout 15s', packet: sawRoomPacket ? 'Có gói phòng, thiếu JOIN_ACK' : 'Chưa nhận gói phòng' });
-              cleanupRelay(false);
-            }
-          }, 15000);
-
-          const acceptJoin = (data) => {
-            joined = true;
-            clearTimeout(joinTimeout);
-            stopRelayTimers();
-            btnEl.disabled = false;
-            state.mode = 'remote';
-            state.role = 'guest';
-            state.roomCode = cleanCode;
-            state.roomData = data;
-            updateNetDebug({ packet: `Đã nhận JOIN_ACK! Vào phòng ${cleanCode}` });
-            setupWaitingRoom(cleanCode, data.setKey);
-            handleRoomUpdate(data);
-          };
-
-          updateNetDebug({ packet: `Đang tìm phòng ${cleanCode}...` });
-          relayConn = await connectRelayWithFallback(cleanCode, (msg) => {
-            if (msg.type === 'ROOM_CLOSED') {
-              if (joined) {
-                showToast('Chủ phòng đã đóng phòng');
-                leaveToLobby();
-              }
-              return;
-            }
-
-            if (msg.type === 'JOIN_REJECT' && msg.guestId === myClientId && !joined) {
-              clearTimeout(joinTimeout);
-              stopRelayTimers();
-              btnEl.disabled = false;
-              errEl.textContent = msg.message || 'Không thể vào phòng.';
-              errEl.classList.remove('hidden');
-              updateNetDebug({ packet: `Bị từ chối: ${msg.message || 'đủ người'}` });
-              cleanupRelay(false);
-              return;
-            }
-
-            if (msg.type === 'JOIN_ACK' && msg.guestId === myClientId && msg.payload) {
-              if (!joined) {
-                acceptJoin(msg.payload);
-              } else {
-                state.roomData = msg.payload;
-                handleRoomUpdate(msg.payload);
-              }
-              return;
-            }
-
-            if ((msg.type === 'STATE' || msg.type === 'HEARTBEAT') && msg.payload) {
-              const data = msg.payload;
-              if (!data.createdAt || (Date.now() - data.createdAt > ROOM_TTL_MS)) return;
-              sawRoomPacket = true;
-              if (!joined) {
-                updateNetDebug({ packet: `Đã thấy gói phòng ${cleanCode}, đang chờ JOIN_ACK...` });
-                if (data.guestId === myClientId) {
-                  acceptJoin(data);
-                }
-              } else {
-                state.roomData = data;
-                setupWaitingRoom(cleanCode, data.setKey);
-                handleRoomUpdate(data);
-              }
-            }
-          }, preferredIdx);
-
-          // Send JOIN_REQUEST immediately and repeat every 1.5s until JOIN_ACK
-          let attempts = 0;
-          const sendJoinRequest = () => {
-            if (joined || !relayConn) return;
-            attempts++;
-            relayConn.publish({
-              type: 'JOIN_REQUEST',
-              guestId: myClientId,
-              guestName: cleanName
-            });
-            updateNetDebug({ packet: sawRoomPacket ? `Đã thấy phòng | gửi JOIN_REQUEST #${attempts}` : `Đang gửi JOIN_REQUEST #${attempts}...` });
-          };
-          sendJoinRequest();
-          guestJoinRetryId = setInterval(sendJoinRequest, 1500);
-        } catch (err) {
-          console.error('Relay join error:', err);
-          btnEl.disabled = false;
-          errEl.textContent = 'Không thể kết nối máy chủ phòng. Vui lòng thử lại.';
+        const data = snap.val();
+        if (data.createdAt && (Date.now() - data.createdAt > ROOM_TTL_MS)) {
+          errEl.textContent = 'Phòng này đã hết hạn. Hãy tạo phòng mới.';
           errEl.classList.remove('hidden');
-          updateNetDebug({ status: `Lỗi kết nối: ${err.message || 'mạng'}` });
-          cleanupRelay(false);
+          return;
         }
-      } else if (engine === 'peerjs') {
-        cleanupPeer();
-        peer = new window.Peer(PEER_ICE_CONFIG);
-        let connected = false;
-        const timeout = setTimeout(() => {
-          if (!connected) {
-            btnEl.disabled = false;
-            errEl.textContent = 'Không tìm thấy phòng hoặc chủ phòng đã thoát.';
-            errEl.classList.remove('hidden');
-            cleanupPeer();
-          }
-        }, 15000);
-
-        peer.on('open', () => {
-          peerConn = peer.connect('ktct-room-' + cleanCode, { reliable: true });
-          peerConn.on('open', () => {
-            connected = true;
-            clearTimeout(timeout);
-            btnEl.disabled = false;
-            state.mode = 'remote';
-            state.role = 'guest';
-            state.roomCode = cleanCode;
-            peerConn.send({ type: 'JOIN', guestName: cleanName });
-          });
-          peerConn.on('data', (msg) => {
-            if (msg.type === 'ERROR') {
-              errEl.textContent = msg.message;
-              errEl.classList.remove('hidden');
-              cleanupPeer();
-            } else if (msg.type === 'STATE') {
-              state.roomData = msg.payload;
-              setupWaitingRoom(cleanCode, msg.payload.setKey);
-              handleRoomUpdate(msg.payload);
-            }
-          });
-          peerConn.on('close', () => {
-            showToast('Chủ phòng đã đóng phòng');
-            leaveToLobby();
-          });
-        });
-        peer.on('error', () => {
-          clearTimeout(timeout);
-          btnEl.disabled = false;
-          errEl.textContent = 'Không thể kết nối tới mã phòng này.';
+        if (data.guest && data.guest.id && data.guest.id !== myClientId) {
+          errEl.textContent = 'Phòng đã đủ 2 người chơi.';
           errEl.classList.remove('hidden');
+          return;
+        }
+        if (data.status !== 'waiting' && (!data.guest || data.guest.id !== myClientId)) {
+          errEl.textContent = 'Trận đấu đã bắt đầu.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const guestObj = {
+          id: myClientId,
+          name: cleanName,
+          score: 0,
+          correct: 0,
+          streak: 0,
+          maxStreak: 0,
+          lastDelta: 0
+        };
+
+        await update(roomRef(cleanCode), {
+          guest: guestObj,
+          updatedAt: Date.now()
         });
+
+        state.mode = 'remote';
+        state.role = 'guest';
+        state.roomCode = cleanCode;
+        setupWaitingRoom(cleanCode, data.setKey);
+        subscribeRoom(cleanCode);
+        showScreen('waiting');
+      } catch (err) {
+        console.error('Join room error:', err);
+        errEl.textContent = 'Lỗi kết nối Firebase khi vào phòng. Vui lòng thử lại.';
+        errEl.classList.remove('hidden');
+        updateNetDebug(`[Firebase RTDB] Lỗi vào phòng: ${err.message || 'unknown'}`);
+      } finally {
+        btnEl.disabled = false;
       }
     }
 
@@ -1659,9 +1103,8 @@
 
     function setupWaitingRoom(code, setKey) {
       document.getElementById('wait-room-code').textContent = code;
-      document.getElementById('wait-set-label').textContent = SET_LABELS[setKey] || SET_LABELS['1'];
-      const relayParam = engine === 'relay' ? `&r=${activeRelayIdx}` : '';
-      const inviteUrl = window.location.href.split('#')[0] + '#room=' + code + relayParam;
+      document.getElementById('wait-set-label').textContent = SET_LABELS[setKey] || SET_LABELS['random'];
+      const inviteUrl = window.location.href.split('#')[0] + '#room=' + code;
       document.getElementById('invite-link-input').value = inviteUrl;
       document.getElementById('preview-env-note').classList.toggle('hidden', !isPreviewEnv());
       document.getElementById('wait-host-controls').classList.toggle('hidden', state.role !== 'host');
@@ -1675,38 +1118,25 @@
       copyText(document.getElementById('wait-room-code').textContent, 'Đã sao chép mã phòng');
     });
 
-    function subscribeFirebaseRoom(code) {
-      if (state.roomUnsub) state.roomUnsub();
-      state.roomUnsub = onSnapshot(roomDocRef(code), (snap) => {
-        if (!snap.exists()) {
-          showToast('Phòng không còn tồn tại');
-          leaveToLobby();
-          return;
-        }
-        const data = snap.data();
-        state.roomData = data;
-        handleRoomUpdate(data);
-      }, (err) => {
-        console.error('Snapshot error:', err);
-        showToast('Mất kết nối đồng bộ');
-      });
-    }
-
     function handleRoomUpdate(data) {
+      const host = data.host || { name: 'Người chơi 1', score: 0, correct: 0, maxStreak: 0 };
+      const guest = data.guest || null;
+      const questionIds = Array.isArray(data.questionIds) ? data.questionIds : [];
+
       if (data.status === 'waiting') {
         clearTimers();
         showScreen('waiting');
         const baseLabel = SET_LABELS[data.setKey] || SET_LABELS['random'];
-        const qTotal = Array.isArray(data.questionOrder) ? data.questionOrder.length : 15;
+        const qTotal = questionIds.length || 15;
         document.getElementById('wait-set-label').textContent = `${baseLabel} (${qTotal} câu)`;
-        document.getElementById('wait-host-name').textContent = data.hostName || 'Người chơi 1';
+        document.getElementById('wait-host-name').textContent = host.name || 'Người chơi 1';
         const guestNameEl = document.getElementById('wait-guest-name');
         const guestStatusEl = document.getElementById('wait-guest-status');
         const guestCard = document.getElementById('wait-guest-card');
         const startBtn = document.getElementById('btn-start-remote');
 
-        if (data.guestId) {
-          guestNameEl.textContent = data.guestName;
+        if (guest && guest.id) {
+          guestNameEl.textContent = guest.name || 'Người chơi 2';
           guestNameEl.className = 'text-sm font-semibold text-ink truncate';
           guestStatusEl.innerHTML = `<span class="inline-flex items-center gap-1 text-ok font-medium"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Sẵn sàng</span>`;
           guestCard.className = 'p-4 rounded-xl border border-p2/25 bg-p2/[0.03]';
@@ -1723,8 +1153,10 @@
         showScreen('battle');
         renderRemoteBattle(data);
 
+        const hostAns = data.answers?.host ?? null;
+        const guestAns = data.answers?.guest ?? null;
         if (state.role === 'host' && data.status === 'playing') {
-          if (data.hostAnswer !== null && data.guestAnswer !== null && state.scoredIndex !== data.currentIndex) {
+          if (hostAns !== null && guestAns !== null && state.scoredIndex !== data.currentIndex) {
             finalizeRemoteQuestion(data);
           }
         }
@@ -1734,39 +1166,49 @@
         let history = [];
         try { history = JSON.parse(data.historyJson || '[]'); } catch {}
         renderResultScreen(
-          data.hostName, data.hostScore, data.hostCorrect, data.hostMaxStreak || 0,
-          data.guestName, data.guestScore, data.guestCorrect, data.guestMaxStreak || 0,
-          data.questionOrder.length, history, data.setKey
+          host.name || 'Người chơi 1', data.scores?.host ?? host.score ?? 0, host.correct || 0, host.maxStreak || 0,
+          guest?.name || 'Người chơi 2', data.scores?.guest ?? guest?.score ?? 0, guest?.correct || 0, guest?.maxStreak || 0,
+          questionIds.length, history, data.setKey
         );
       }
     }
 
     document.getElementById('btn-start-remote').addEventListener('click', async () => {
-      if (state.role !== 'host' || !state.roomCode) return;
+      if (state.role !== 'host' || !state.roomCode || !state.roomData) return;
       state.scoredIndex = -1;
+      const d = state.roomData;
       await syncRoomUpdate({
         status: 'playing',
         currentIndex: 0,
         questionStartTime: Date.now(),
-        hostScore: 0, hostCorrect: 0, hostStreak: 0, hostMaxStreak: 0, hostAnswer: null, hostTime: null, hostLastDelta: 0,
-        guestScore: 0, guestCorrect: 0, guestStreak: 0, guestMaxStreak: 0, guestAnswer: null, guestTime: null, guestLastDelta: 0,
+        host: { ...d.host, score: 0, correct: 0, streak: 0, maxStreak: 0, lastDelta: 0 },
+        guest: d.guest ? { ...d.guest, score: 0, correct: 0, streak: 0, maxStreak: 0, lastDelta: 0 } : null,
+        answers: { host: null, guest: null },
+        scores: { host: 0, guest: 0 },
         historyJson: '[]'
       });
     });
 
     function renderRemoteBattle(data) {
       document.getElementById('local-pads').classList.add('hidden');
-      const qIdx = data.questionOrder[data.currentIndex];
+      const questionIds = Array.isArray(data.questionIds) ? data.questionIds : [];
+      const qIdx = questionIds[data.currentIndex];
       const q = QUESTIONS[qIdx];
+      if (!q) return;
 
-      document.getElementById('battle-p1-name').textContent = data.hostName;
-      document.getElementById('battle-p2-name').textContent = data.guestName || 'Người chơi 2';
-      document.getElementById('battle-p1-score').textContent = data.hostScore;
-      document.getElementById('battle-p2-score').textContent = data.guestScore;
-      document.getElementById('battle-p1-status').textContent = data.hostAnswer !== null ? 'Đã khóa đáp án' : 'Đang chọn...';
-      document.getElementById('battle-p2-status').textContent = data.guestAnswer !== null ? 'Đã khóa đáp án' : 'Đang chọn...';
+      const host = data.host || { name: 'Người chơi 1', score: 0, lastDelta: 0 };
+      const guest = data.guest || { name: 'Người chơi 2', score: 0, lastDelta: 0 };
+      const hostPick = data.answers?.host ? data.answers.host.idx : null;
+      const guestPick = data.answers?.guest ? data.answers.guest.idx : null;
 
-      document.getElementById('meta-qnum').textContent = `${data.currentIndex + 1}/${data.questionOrder.length}`;
+      document.getElementById('battle-p1-name').textContent = host.name;
+      document.getElementById('battle-p2-name').textContent = guest.name || 'Người chơi 2';
+      document.getElementById('battle-p1-score').textContent = data.scores?.host ?? host.score ?? 0;
+      document.getElementById('battle-p2-score').textContent = data.scores?.guest ?? guest.score ?? 0;
+      document.getElementById('battle-p1-status').textContent = hostPick !== null ? 'Đã khóa đáp án' : 'Đang chọn...';
+      document.getElementById('battle-p2-status').textContent = guestPick !== null ? 'Đã khóa đáp án' : 'Đang chọn...';
+
+      document.getElementById('meta-qnum').textContent = `${data.currentIndex + 1}/${questionIds.length}`;
       document.getElementById('meta-chapter').textContent = q.chapter;
       const diffEl = document.getElementById('meta-diff');
       diffEl.textContent = q.level;
@@ -1777,7 +1219,7 @@
 
       document.getElementById('question-text').textContent = q.question;
 
-      const myAnswer = state.role === 'host' ? data.hostAnswer : data.guestAnswer;
+      const myAnswer = state.role === 'host' ? hostPick : guestPick;
       const isReveal = data.status === 'reveal';
       const letters = ['A', 'B', 'C', 'D'];
       const grid = document.getElementById('options-grid');
@@ -1796,12 +1238,12 @@
           if (i === q.answer) {
             cls = 'border-emerald-300 bg-okBg';
             letterCls = 'bg-ok text-white border-ok';
-          } else if (data.hostAnswer === i || data.guestAnswer === i) {
+          } else if (hostPick === i || guestPick === i) {
             cls = 'border-red-300 bg-errBg';
             letterCls = 'bg-err text-white border-err';
           }
-          if (data.hostAnswer === i) badges += `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-p1 text-white">P1</span>`;
-          if (data.guestAnswer === i) badges += `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-p2 text-white">P2</span>`;
+          if (hostPick === i) badges += `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-p1 text-white">P1</span>`;
+          if (guestPick === i) badges += `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-p2 text-white">P2</span>`;
         }
 
         const disabledAttr = (isReveal || myAnswer !== null) ? 'disabled' : '';
@@ -1843,8 +1285,8 @@
         timerText.textContent = '0s';
         timerBar.style.width = '0%';
         document.getElementById('reveal-panel').classList.remove('hidden');
-        document.getElementById('reveal-p1-delta').textContent = `${data.hostName}: +${data.hostLastDelta} điểm`;
-        document.getElementById('reveal-p2-delta').textContent = `${data.guestName}: +${data.guestLastDelta} điểm`;
+        document.getElementById('reveal-p1-delta').textContent = `${host.name}: +${host.lastDelta || 0} điểm`;
+        document.getElementById('reveal-p2-delta').textContent = `${guest.name}: +${guest.lastDelta || 0} điểm`;
         document.getElementById('explanation-text').textContent = q.explanation;
 
         const nextBtn = document.getElementById('btn-next-question');
@@ -1852,7 +1294,7 @@
         if (state.role === 'host') {
           nextBtn.classList.remove('hidden');
           waitNext.classList.add('hidden');
-          nextBtn.textContent = data.currentIndex === data.questionOrder.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo';
+          nextBtn.textContent = data.currentIndex === questionIds.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo';
           startAutoNextCountdown();
         } else {
           nextBtn.classList.add('hidden');
@@ -1863,71 +1305,63 @@
     }
 
     async function submitRemoteAnswer(idx) {
-      if (!state.roomData || state.roomData.status !== 'playing') return;
+      if (!firebaseReady || !state.roomData || state.roomData.status !== 'playing') return;
+      const roleKey = state.role === 'host' ? 'host' : 'guest';
+      if (state.roomData.answers?.[roleKey]) return;
       const elapsed = Date.now() - state.roomData.questionStartTime;
 
-      if (engine === 'firebase') {
-        const myField = state.role === 'host' ? 'hostAnswer' : 'guestAnswer';
-        const myTimeField = state.role === 'host' ? 'hostTime' : 'guestTime';
-        if (state.roomData[myField] !== null) return;
-        try {
-          await updateDoc(roomDocRef(state.roomCode), { [myField]: idx, [myTimeField]: elapsed });
-        } catch (err) {
-          console.error(err);
-          showToast('Không thể gửi đáp án');
-        }
-      } else if (engine === 'relay') {
-        if (state.role === 'host') {
-          if (state.roomData.hostAnswer !== null) return;
-          syncRoomUpdate({ hostAnswer: idx, hostTime: elapsed });
-        } else if (relayConn) {
-          if (state.roomData.guestAnswer !== null) return;
-          state.roomData = { ...state.roomData, guestAnswer: idx, guestTime: elapsed };
-          renderRemoteBattle(state.roomData);
-          relayConn.publish({
-            type: 'ANSWER',
-            currentIndex: state.roomData.currentIndex,
-            idx,
-            elapsed
-          });
-        }
-      } else if (engine === 'peerjs') {
-        if (state.role === 'host') {
-          if (state.roomData.hostAnswer !== null) return;
-          syncRoomUpdate({ hostAnswer: idx, hostTime: elapsed });
-        } else if (peerConn && peerConn.open) {
-          if (state.roomData.guestAnswer !== null) return;
-          peerConn.send({ type: 'ANSWER', idx, elapsed });
-        }
+      try {
+        await set(ref(rtdb, `rooms/${state.roomCode}/answers/${roleKey}`), { idx, elapsed });
+      } catch (err) {
+        console.error('Submit answer error:', err);
+        showToast('Không thể gửi đáp án');
       }
     }
 
     async function finalizeRemoteQuestion(data) {
       state.scoredIndex = data.currentIndex;
-      const qIdx = data.questionOrder[data.currentIndex];
+      const qIdx = data.questionIds[data.currentIndex];
       const q = QUESTIONS[qIdx];
-      const hOk = data.hostAnswer === q.answer;
-      const gOk = data.guestAnswer === q.answer;
+      const hostAns = data.answers?.host ?? null;
+      const guestAns = data.answers?.guest ?? null;
+      const hPick = hostAns ? hostAns.idx : null;
+      const gPick = guestAns ? guestAns.idx : null;
 
-      const hRes = calcPoints(hOk, data.hostTime, q.time, data.hostStreak || 0, data.hostMaxStreak || 0);
-      const gRes = calcPoints(gOk, data.guestTime, q.time, data.guestStreak || 0, data.guestMaxStreak || 0);
+      const hOk = hPick === q.answer;
+      const gOk = gPick === q.answer;
+
+      const host = data.host || { score: 0, correct: 0, streak: 0, maxStreak: 0 };
+      const guest = data.guest || { score: 0, correct: 0, streak: 0, maxStreak: 0 };
+
+      const hRes = calcPoints(hOk, hostAns?.elapsed, q.time, host.streak || 0, host.maxStreak || 0);
+      const gRes = calcPoints(gOk, guestAns?.elapsed, q.time, guest.streak || 0, guest.maxStreak || 0);
+
+      const newHostScore = (data.scores?.host ?? host.score ?? 0) + hRes.points;
+      const newGuestScore = (data.scores?.guest ?? guest.score ?? 0) + gRes.points;
 
       let history = [];
       try { history = JSON.parse(data.historyJson || '[]'); } catch {}
-      history.push({ qIdx, p1: data.hostAnswer, p2: data.guestAnswer });
+      history.push({ qIdx, p1: hPick, p2: gPick });
 
       await syncRoomUpdate({
         status: 'reveal',
-        hostScore: data.hostScore + hRes.points,
-        guestScore: data.guestScore + gRes.points,
-        hostCorrect: data.hostCorrect + (hOk ? 1 : 0),
-        guestCorrect: data.guestCorrect + (gOk ? 1 : 0),
-        hostStreak: hRes.newStreak,
-        guestStreak: gRes.newStreak,
-        hostMaxStreak: hRes.newMaxStreak,
-        guestMaxStreak: gRes.newMaxStreak,
-        hostLastDelta: hRes.points,
-        guestLastDelta: gRes.points,
+        host: {
+          ...host,
+          score: newHostScore,
+          correct: (host.correct || 0) + (hOk ? 1 : 0),
+          streak: hRes.newStreak,
+          maxStreak: hRes.newMaxStreak,
+          lastDelta: hRes.points
+        },
+        guest: {
+          ...guest,
+          score: newGuestScore,
+          correct: (guest.correct || 0) + (gOk ? 1 : 0),
+          streak: gRes.newStreak,
+          maxStreak: gRes.newMaxStreak,
+          lastDelta: gRes.points
+        },
+        scores: { host: newHostScore, guest: newGuestScore },
         historyJson: JSON.stringify(history)
       });
     }
@@ -2118,12 +1552,13 @@
       if (state.mode === 'remote') {
         if (state.role !== 'host' || !state.roomData) return;
         const d = state.roomData;
-        if (d.currentIndex < d.questionOrder.length - 1) {
+        const qLen = Array.isArray(d.questionIds) ? d.questionIds.length : 0;
+        if (d.currentIndex < qLen - 1) {
           await syncRoomUpdate({
             status: 'playing',
             currentIndex: d.currentIndex + 1,
             questionStartTime: Date.now(),
-            hostAnswer: null, hostTime: null, guestAnswer: null, guestTime: null
+            answers: { host: null, guest: null }
           });
         } else {
           await syncRoomUpdate({ status: 'finished' });
@@ -2209,16 +1644,19 @@
     document.getElementById('btn-rematch').addEventListener('click', async () => {
       const nextSetKey = document.getElementById('rematch-set-select').value;
       const nextCount = parseInt(document.getElementById('rematch-count-select').value, 10) || 15;
-      if (state.mode === 'remote' && state.role === 'host') {
+      if (state.mode === 'remote' && state.role === 'host' && state.roomData) {
         state.scoredIndex = -1;
+        const d = state.roomData;
         await syncRoomUpdate({
           status: 'playing',
           setKey: nextSetKey,
-          questionOrder: buildQuestionIndices(nextSetKey, nextCount),
+          questionIds: buildQuestionIndices(nextSetKey, nextCount),
           currentIndex: 0,
           questionStartTime: Date.now(),
-          hostScore: 0, hostCorrect: 0, hostStreak: 0, hostMaxStreak: 0, hostAnswer: null, hostTime: null, hostLastDelta: 0,
-          guestScore: 0, guestCorrect: 0, guestStreak: 0, guestMaxStreak: 0, guestAnswer: null, guestTime: null, guestLastDelta: 0,
+          host: { ...d.host, score: 0, correct: 0, streak: 0, maxStreak: 0, lastDelta: 0 },
+          guest: d.guest ? { ...d.guest, score: 0, correct: 0, streak: 0, maxStreak: 0, lastDelta: 0 } : null,
+          answers: { host: null, guest: null },
+          scores: { host: 0, guest: 0 },
           historyJson: '[]'
         });
       } else if (state.mode === 'local') {
@@ -2226,26 +1664,24 @@
       }
     });
 
-    function cleanupPeer() {
-      if (peerConn) { try { peerConn.close(); } catch {} peerConn = null; }
-      if (peer) { try { peer.destroy(); } catch {} peer = null; }
-    }
-
     function leaveToLobby() {
       clearTimers();
-      if (state.roomUnsub) { state.roomUnsub(); state.roomUnsub = null; }
-      if (engine === 'relay' && relayConn && state.role === 'guest') {
-        try {
-          relayConn.publish({ type: 'LEAVE', guestId: myClientId });
-        } catch {}
+      if (state.roomUnsub) {
+        state.roomUnsub();
+        state.roomUnsub = null;
       }
-      cleanupRelay(true);
-      cleanupPeer();
+      if (firebaseReady && state.roomCode) {
+        if (state.role === 'host') {
+          remove(roomRef(state.roomCode)).catch(() => {});
+        } else if (state.role === 'guest' && state.roomData?.status === 'waiting') {
+          update(roomRef(state.roomCode), { guest: null, updatedAt: Date.now() }).catch(() => {});
+        }
+      }
       state.roomCode = null;
       state.roomData = null;
       state.role = null;
       if (window.location.hash) window.location.hash = '';
-      updateNetDebug({ status: 'Sẵn sàng', packet: `ID:${myClientId.slice(0, 6)}` });
+      if (firebaseReady) updateNetDebug('[Firebase RTDB] Đã kết nối (443) | Sẵn sàng tạo/vào phòng');
       showScreen('lobby');
     }
 
