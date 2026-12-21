@@ -94,13 +94,6 @@
   <!-- Main -->
   <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col justify-center">
 
-    <!-- In-App Browser Notice (Zalo / Messenger / Facebook) -->
-    <div id="inapp-browser-notice"
-      class="hidden max-w-md mx-auto w-full mb-4 px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs leading-relaxed">
-      <span class="font-semibold">Mẹo kết nối ổn định:</span> Bạn đang mở trong Zalo/Messenger. Hãy chọn <b>Mở bằng
-        Chrome / Safari</b> nếu kết nối chậm.
-    </div>
-
     <!-- ==================== 0. DIRECT INVITE JOIN CARD (#room=CODE) ==================== -->
     <section id="screen-direct-join" class="hidden fade-in max-w-md mx-auto w-full">
       <div class="card p-6 sm:p-7 space-y-5">
@@ -567,12 +560,6 @@
 
   </main>
 
-  <!-- Network Debug Status Bar (visible in Lobby / Direct Join / Waiting Room) -->
-  <div id="net-debug-bar"
-    class="fixed bottom-2 left-1/2 -translate-x-1/2 z-40 max-w-[94vw] px-3 py-1.5 rounded-lg bg-ink/85 text-white/90 text-[11px] font-mono shadow-sm backdrop-blur-sm truncate">
-    [Relay] Đang khởi tạo...
-  </div>
-
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getDatabase, ref, set, get, update, onValue, remove } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
@@ -637,18 +624,6 @@
 
     const connDot = document.getElementById('conn-dot');
     const connText = document.getElementById('conn-text');
-    const debugBarEl = document.getElementById('net-debug-bar');
-
-    function updateNetDebug(text) {
-      if (debugBarEl) debugBarEl.textContent = text;
-    }
-
-    function detectInAppBrowser() {
-      const ua = navigator.userAgent || '';
-      const isInApp = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//i.test(ua);
-      const notice = document.getElementById('inapp-browser-notice');
-      if (notice) notice.classList.toggle('hidden', !isInApp);
-    }
 
     function roomRef(code) {
       return ref(rtdb, 'rooms/' + code);
@@ -660,12 +635,10 @@
     }
 
     async function initNetwork() {
-      detectInAppBrowser();
       if (!isConfigFilled(firebaseConfig)) {
         firebaseReady = false;
         connDot.className = 'w-2 h-2 rounded-full bg-amber-400';
         connText.textContent = 'Chưa cấu hình Firebase';
-        updateNetDebug('[Firebase RTDB] Chưa điền firebaseConfig trong firebase-config.js (Đấu chung máy vẫn dùng bình thường)');
         return;
       }
 
@@ -675,20 +648,15 @@
         firebaseReady = true;
         connDot.className = 'w-2 h-2 rounded-full bg-amber-400';
         connText.textContent = 'Đang kết nối...';
-        updateNetDebug('[Firebase RTDB] Đang kết nối qua cổng 443...');
 
         onValue(ref(rtdb, '.info/connected'), (snap) => {
           const connected = snap.val() === true;
           if (connected) {
             connDot.className = 'w-2 h-2 rounded-full bg-ok';
             connText.textContent = 'Trực tuyến (Firebase)';
-            updateNetDebug(state.roomCode
-              ? `[Firebase RTDB] Đã kết nối (443) | rooms/${state.roomCode}`
-              : '[Firebase RTDB] Đã kết nối (443) | Sẵn sàng tạo/vào phòng');
           } else {
             connDot.className = 'w-2 h-2 rounded-full bg-amber-400';
             connText.textContent = 'Đang nối lại...';
-            updateNetDebug('[Firebase RTDB] Mất kết nối tạm thời, đang tự động nối lại...');
           }
         });
       } catch (err) {
@@ -696,7 +664,6 @@
         firebaseReady = false;
         connDot.className = 'w-2 h-2 rounded-full bg-err';
         connText.textContent = 'Lỗi Firebase';
-        updateNetDebug(`[Firebase RTDB] Lỗi khởi tạo: ${err.message || 'kiểm tra firebase-config.js'}`);
       }
     }
 
@@ -782,9 +749,6 @@
       Object.values(screens).forEach(s => s.classList.add('hidden'));
       screens[name].classList.remove('hidden');
       btnExit.classList.toggle('hidden', name === 'lobby' || name === 'directJoin');
-      if (debugBarEl) {
-        debugBarEl.classList.toggle('hidden', name === 'battle' || name === 'result');
-      }
     }
 
     let toastTimer = null;
@@ -1001,11 +965,9 @@
         }
         const data = snap.val();
         state.roomData = data;
-        updateNetDebug(`[Firebase RTDB] rooms/${code} | status: ${data.status}`);
         handleRoomUpdate(data);
       }, (err) => {
         console.error('Firebase onValue error:', err);
-        updateNetDebug(`[Firebase RTDB] Lỗi đồng bộ: ${err.message || 'permission_denied'}`);
         showToast('Mất kết nối đồng bộ Firebase');
       });
     }
@@ -1068,7 +1030,6 @@
       } catch (err) {
         console.error('Create room error:', err);
         showToast('Không thể tạo phòng trên Firebase (kiểm tra Rules / databaseURL)');
-        updateNetDebug(`[Firebase RTDB] Lỗi tạo phòng: ${err.message || 'unknown'}`);
       } finally {
         btn.disabled = false;
       }
@@ -1150,7 +1111,6 @@
         console.error('Join room error:', err);
         errEl.textContent = 'Lỗi kết nối Firebase khi vào phòng. Vui lòng thử lại.';
         errEl.classList.remove('hidden');
-        updateNetDebug(`[Firebase RTDB] Lỗi vào phòng: ${err.message || 'unknown'}`);
       } finally {
         btnEl.disabled = false;
       }
@@ -1754,7 +1714,6 @@
       state.roomData = null;
       state.role = null;
       if (window.location.hash) window.location.hash = '';
-      if (firebaseReady) updateNetDebug('[Firebase RTDB] Đã kết nối (443) | Sẵn sàng tạo/vào phòng');
       showScreen('lobby');
     }
 
