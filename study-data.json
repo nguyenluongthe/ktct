@@ -1,0 +1,265 @@
+{
+  "chapters": [
+    { "id": "all", "label": "Tất cả" },
+    { "id": "Công thức", "label": "Công thức & Bài tập" },
+    { "id": "Chương 2", "label": "Chương 2" },
+    { "id": "Chương 3", "label": "Chương 3" },
+    { "id": "Chương 1", "label": "Chương 1" },
+    { "id": "Chương 4", "label": "Chương 4" },
+    { "id": "Chương 5", "label": "Chương 5" },
+    { "id": "Chương 6", "label": "Chương 6" }
+  ],
+  "topics": [
+    {
+      "id": "formula-ch2",
+      "chapter": "Công thức",
+      "badge": "Trọng tâm bài tập",
+      "title": "Công thức Chương 2: Năng suất lao động, Cường độ lao động & Lưu thông tiền tệ",
+      "summary": "Hệ thống công thức tính lượng tiền cần thiết trong lưu thông và quy tắc phân biệt tăng NSLĐ với tăng CĐLĐ (rất hay gặp câu bẫy).",
+      "bullets": [
+        "Tăng Năng suất lao động (NSLĐ) k lần → sản lượng tăng k lần, tổng giá trị KHÔNG ĐỔI, giá trị 1 sản phẩm GIẢM k lần.",
+        "Tăng Cường độ lao động (CĐLĐ) k lần → sản lượng tăng k lần, tổng giá trị TĂNG k lần, giá trị 1 sản phẩm KHÔNG ĐỔI.",
+        "Lao động phức tạp gấp k lần lao động giản đơn → cùng thời gian tạo ra lượng giá trị gấp k lần.",
+        "Lượng tiền cần thiết cho lưu thông tỷ lệ thuận với tổng giá cả hàng hóa (P.Q) và tỷ lệ nghịch với tốc độ lưu thông tiền tệ (V)."
+      ],
+      "formulas": [
+        { "expr": "M = (P × Q) / V", "desc": "Khi tiền chỉ làm chức năng phương tiện lưu thông" },
+        { "expr": "M = [P×Q − (G1 + G2) + G3] / V", "desc": "G1: bán chịu, G2: khấu trừ nhau, G3: đến kỳ thanh toán, V: số vòng quay" }
+      ],
+      "workedExample": {
+        "problem": "Trong 8 giờ công nhân tạo ra 20 sản phẩm có tổng giá trị 80 USD. Tính tổng giá trị và giá trị 1 sản phẩm nếu: (a) NSLĐ tăng 2 lần; (b) CĐLĐ tăng 1,5 lần.",
+        "steps": [
+          "Ban đầu: giá trị 1 sản phẩm = 80 / 20 = 4 USD.",
+          "(a) NSLĐ tăng 2 lần → sản lượng = 40 sp; tổng giá trị giữ nguyên 80 USD → giá trị 1 sp = 80 / 40 = 2 USD.",
+          "(b) CĐLĐ tăng 1,5 lần → sản lượng = 30 sp; tổng giá trị = 80 × 1,5 = 120 USD → giá trị 1 sp vẫn = 4 USD."
+        ],
+        "answer": "(a) Tổng 80 USD, 1 sp = 2 USD; (b) Tổng 120 USD, 1 sp = 4 USD"
+      },
+      "keywords": ["NSLĐ", "CĐLĐ", "lưu thông tiền tệ", "M = P.Q/V", "G1 G2 G3", "lạm phát"],
+      "images": [],
+      "practiceMode": "math"
+    },
+    {
+      "id": "formula-ch3-core",
+      "chapter": "Công thức",
+      "badge": "Trọng tâm bài tập",
+      "title": "Công thức Chương 3: Giá trị hàng hóa (W), Tư bản (c, v, c1, c2) & Giá trị thặng dư (m, m', M)",
+      "summary": "Bộ công thức cốt lõi để giải 80% bài tập tính toán Chương 3: tìm c1, c2, v, m, m', M, độ dài ngày lao động và giá trị 1 sản phẩm.",
+      "bullets": [
+        "Tư bản bất biến c = c1 (tư bản cố định: nhà xưởng, máy móc) + c2 (nguyên, nhiên, vật liệu).",
+        "Tư bản lưu động = c2 + v (chuyển hết giá trị 1 lần vào sản phẩm).",
+        "Giá trị mới do công nhân tạo ra = v + m; Chi phí sản xuất TBCN k = c + v.",
+        "Lưu ý câu bẫy: 'm' tăng thêm 1/2' nghĩa là m' mới = m' cũ × 1,5 (không phải cộng 50%).",
+        "'Giá trị sức lao động không đổi' nghĩa là v và thời gian lao động tất yếu (t) không đổi."
+      ],
+      "formulas": [
+        { "expr": "W = c + v + m = k + m", "desc": "Giá trị hàng hóa (k = c + v là chi phí sản xuất TBCN)" },
+        { "expr": "m' = (m / v) × 100% = (t' / t) × 100%", "desc": "Tỷ suất giá trị thặng dư (trình độ bóc lột)" },
+        { "expr": "M = m' × V  (với V = n × v)", "desc": "Khối lượng giá trị thặng dư (quy mô bóc lột)" },
+        { "expr": "n = CH / ch", "desc": "Tốc độ chu chuyển tư bản trong 1 năm (CH = 12 tháng)" }
+      ],
+      "workedExample": {
+        "problem": "Hao mòn máy móc 50 USD, nguyên nhiên vật liệu 100 USD. Giá trị 1 sản phẩm là 300 USD và m' = 200%. Tìm tư bản khả biến (v).",
+        "steps": [
+          "Tư bản bất biến c = 50 + 100 = 150 USD.",
+          "Giá trị mới v + m = W − c = 300 − 150 = 150 USD.",
+          "Vì m' = 200% ⇒ m = 2v ⇒ v + 2v = 150 ⇒ 3v = 150 ⇒ v = 50 USD."
+        ],
+        "answer": "v = 50 USD (và m = 100 USD)"
+      },
+      "keywords": ["W = c + v + m", "c1 c2", "tư bản cố định", "tư bản lưu động", "m'", "M = m'.V", "ngày lao động"],
+      "images": [
+        { "src": "./assets/study/gk-ch3-bai-tap-v.jpg", "caption": "Đề bài tập giữa kỳ chụp thực tế: Tìm v khi biết hao mòn, nguyên liệu, W và m'" }
+      ],
+      "practiceMode": "math"
+    },
+    {
+      "id": "formula-ch3-profit",
+      "chapter": "Công thức",
+      "badge": "Trọng tâm bài tập",
+      "title": "Công thức Chương 3: Lợi nhuận (p, p'), Tích lũy tư bản & Giá cả đất đai",
+      "summary": "Các công thức tính tỷ suất lợi nhuận p', lợi nhuận bình quân, giá cả sản xuất, tích lũy tư bản năm sau và giá cả ruộng đất.",
+      "bullets": [
+        "Khi bán đúng giá trị thì lợi nhuận p = m; p' luôn nhỏ hơn m' (do c > 0).",
+        "p' tỷ lệ thuận với m', tốc độ chu chuyển (n), tiết kiệm c; tỷ lệ nghịch với cấu tạo hữu cơ (c/v).",
+        "Trong tích lũy tư bản, phần tư bản phụ thêm ΔK = tỷ lệ tích lũy × m, được chia thành Δc và Δv theo đúng cấu tạo hữu cơ c/v.",
+        "Giá cả đất đai tỷ lệ thuận với địa tô hàng năm và tỷ lệ nghịch với tỷ suất lợi tức tiền gửi ngân hàng."
+      ],
+      "formulas": [
+        { "expr": "p' = [p / (c + v)] × 100%", "desc": "Tỷ suất lợi nhuận (thước đo hiệu quả đầu tư vốn)" },
+        { "expr": "p'̄ = (Σm / Σ(c + v)) × 100%", "desc": "Tỷ suất lợi nhuận bình quân giữa các ngành" },
+        { "expr": "Giá cả sản xuất = k + P̄", "desc": "Chi phí sản xuất cộng lợi nhuận bình quân" },
+        { "expr": "Giá cả đất đai = Địa tô / Tỷ suất lợi tức gửi ngân hàng", "desc": "Địa tô tư bản hóa theo lãi suất tiền gửi" }
+      ],
+      "workedExample": {
+        "problem": "Tư bản ứng trước 500.000 USD, c/v = 4/1, m' = 200%. Dành 50% m để tích lũy với c/v không đổi. Tìm Δc và Δv tăng thêm năm sau.",
+        "steps": [
+          "c + v = 500.000 và c/v = 4/1 ⇒ v = 100.000 USD, c = 400.000 USD.",
+          "m = 200% × 100.000 = 200.000 USD ⇒ Phần tích lũy ΔK = 50% × 200.000 = 100.000 USD.",
+          "Chia ΔK theo c/v = 4/1 ⇒ Δv = 100.000 / 5 = 20.000 USD, Δc = 80.000 USD."
+        ],
+        "answer": "Δc = 80.000 USD; Δv = 20.000 USD"
+      },
+      "keywords": ["p'", "c/v", "tỷ suất lợi nhuận", "lợi nhuận bình quân", "giá cả sản xuất", "tích lũy tư bản", "giá cả đất đai"],
+      "images": [],
+      "practiceMode": "math"
+    },
+    {
+      "id": "ch1-overview",
+      "chapter": "Chương 1",
+      "badge": "Nền tảng",
+      "title": "Chương 1: Đối tượng, Phương pháp nghiên cứu & Chức năng của KTCT Mác - Lênin",
+      "summary": "Lịch sử hình thành thuật ngữ, đối tượng nghiên cứu, phương pháp trừu tượng hóa khoa học và phân biệt quy luật kinh tế với chính sách kinh tế.",
+      "bullets": [
+        "Thuật ngữ 'Kinh tế chính trị' xuất hiện lần đầu năm 1615 trong tác phẩm của A. Montchrestien (chủ nghĩa trọng thương).",
+        "Tiến trình tư tưởng: Chủ nghĩa trọng thương (lưu thông, tiền vàng) → Chủ nghĩa trọng nông (nông nghiệp) → KTCT cổ điển Anh (W. Petty, A. Smith, D. Ricardo — lao động tạo giá trị) → KTCT Mác - Lênin.",
+        "Đối tượng nghiên cứu: Các quan hệ xã hội của sản xuất và trao đổi đặt trong mối liên hệ biện chứng với LLSX và kiến trúc thượng tầng.",
+        "Phương pháp đặc thù: Trừu tượng hóa khoa học (gạt bỏ yếu tố ngẫu nhiên, tạm thời để tách ra bản chất, quy luật) kết hợp duy vật biện chứng và logic - lịch sử.",
+        "Quy luật kinh tế tồn tại khách quan; Chính sách kinh tế là sản phẩm chủ quan của con người dựa trên việc vận dụng quy luật kinh tế.",
+        "4 chức năng: Nhận thức, Thực tiễn, Tư tưởng và Phương pháp luận."
+      ],
+      "keywords": ["Montchrestien", "1615", "trọng thương", "trọng nông", "cổ điển Anh", "trừu tượng hóa khoa học", "quy luật kinh tế", "chính sách kinh tế"],
+      "images": [],
+      "practiceMode": "random"
+    },
+    {
+      "id": "ch2-goods",
+      "chapter": "Chương 2",
+      "badge": "Trọng tâm thi",
+      "title": "Chương 2.1: Sản xuất hàng hóa, Hai thuộc tính hàng hóa & Tính hai mặt của lao động",
+      "summary": "Điều kiện ra đời sản xuất hàng hóa, phân biệt giá trị sử dụng và giá trị, lao động cụ thể và lao động trừu tượng.",
+      "bullets": [
+        "2 điều kiện ra đời sản xuất hàng hóa: (1) Phân công lao động xã hội (3 cuộc đại phân công: trồng trọt tách chăn nuôi → thủ công tách nông nghiệp → thương nghiệp ra đời) và (2) Sự tách biệt về mặt kinh tế giữa các chủ thể sản xuất.",
+        "Hàng hóa có 2 thuộc tính: Giá trị sử dụng (công dụng, thuộc tính tự nhiên, phạm trù vĩnh viễn, thực hiện sau trong tiêu dùng) và Giá trị (lao động xã hội kết tinh, phạm trù lịch sử, tạo ra trong sản xuất, thực hiện trước trong lưu thông).",
+        "Tính chất hai mặt của lao động (phát kiến của C.Mác): Lao động cụ thể tạo ra giá trị sử dụng (phạm trù vĩnh viễn; 'Lao động là cha, đất là mẹ của mọi của cải'); Lao động trừu tượng tạo ra giá trị (phạm trù lịch sử).",
+        "Mâu thuẫn cơ bản của sản xuất hàng hóa: Mâu thuẫn giữa lao động tư nhân và lao động xã hội — là mầm mống của khủng hoảng kinh tế.",
+        "Thước đo lượng giá trị là thời gian lao động xã hội cần thiết (điều kiện kỹ thuật, tay nghề và cường độ trung bình của xã hội)."
+      ],
+      "keywords": ["sản xuất hàng hóa", "phân công lao động", "giá trị sử dụng", "giá trị", "lao động cụ thể", "lao động trừu tượng", "mâu thuẫn cơ bản"],
+      "images": [
+        { "src": "./assets/study/gk-ch2-gia-ca.jpg", "caption": "Câu hỏi bẫy Giữa kỳ (Chương 2): Giá trị tạo ra trong sản xuất, còn Giá cả là biểu hiện bằng tiền của giá trị" }
+      ],
+      "practiceMode": "random"
+    },
+    {
+      "id": "ch2-money-market",
+      "chapter": "Chương 2",
+      "badge": "Trọng tâm thi",
+      "title": "Chương 2.2: Tiền tệ, Hàng hóa đặc biệt, Thị trường & Các quy luật kinh tế",
+      "summary": "Nguồn gốc 4 hình thái giá trị, 5 chức năng của tiền tệ, dịch vụ/quyền SDĐ/thương hiệu/chứng khoán và 4 quy luật của nền KTTT.",
+      "bullets": [
+        "Bản chất tiền tệ: Hàng hóa đặc biệt đóng vai trò vật ngang giá chung thống nhất; phát triển qua 4 hình thái: Giản đơn → Đầy đủ (mở rộng) → Chung → Tiền tệ.",
+        "5 chức năng của tiền: Thước đo giá trị (chỉ cần tiền tưởng tượng), Phương tiện lưu thông (H-T-H), Phương tiện cất trữ (bắt buộc đủ giá trị thực như vàng, bạc), Phương tiện thanh toán (trả nợ, nộp thuế, mua chịu), Tiền tệ thế giới.",
+        "Hàng hóa đặc biệt: Dịch vụ (vô hình, không lưu trữ, không chuyển sở hữu); Quyền sử dụng đất & Chứng khoán (có giá cả nhưng không do lao động trực tiếp tạo ra); Thương hiệu (có hao phí lao động dựa trên sản xuất thực).",
+        "Quy luật giá trị (quy luật cơ bản): 3 tác động — Điều tiết sản xuất và lưu thông; Kích thích cải tiến kỹ thuật tăng NSLĐ; Phân hóa giàu - nghèo. Giá cả lên xuống xoay quanh trục giá trị theo cung - cầu.",
+        "Cạnh tranh nội bộ ngành → hình thành giá trị thị trường; Cạnh tranh giữa các ngành → hình thành tỷ suất lợi nhuận bình quân.",
+        "3 khuyết tật của KTTT: Tiềm ẩn khủng hoảng; Cạn kiệt tài nguyên & ô nhiễm môi trường; Phân hóa sâu sắc xã hội. 4 chủ thể: Người sản xuất, Người tiêu dùng, Chủ thể trung gian, Nhà nước."
+      ],
+      "keywords": ["tiền tệ", "5 chức năng", "dịch vụ", "quyền sử dụng đất", "thương hiệu", "chứng khoán", "quy luật giá trị", "cung cầu", "cạnh tranh"],
+      "images": [],
+      "practiceMode": "random"
+    },
+    {
+      "id": "ch3-surplus",
+      "chapter": "Chương 3",
+      "badge": "Trọng tâm thi",
+      "title": "Chương 3.1: Tư bản, Hàng hóa sức lao động & Các phương pháp sản xuất GTTD",
+      "summary": "Giải quyết mâu thuẫn công thức chung T-H-T', thuộc tính hàng hóa sức lao động, phân biệt c/v, c1/c2+v và 3 phương pháp sản xuất GTTD.",
+      "bullets": [
+        "Công thức chung của tư bản: T - H - T' (mục đích giá trị thặng dư, không có giới hạn). Lưu thông thuần túy không tạo ra ΔT trên phạm vi xã hội — chìa khóa giải quyết là hàng hóa Sức lao động.",
+        "2 điều kiện để sức lao động thành hàng hóa: Tự do về thân thể và không có đủ tư liệu sản xuất để tự làm.",
+        "Giá trị hàng hóa sức lao động gồm 3 phần: Tư liệu sinh hoạt tái sản xuất SLĐ, phí tổn đào tạo, và chi phí nuôi con. Giá trị sử dụng đặc biệt: khi tiêu dùng tạo ra giá trị mới (v + m) lớn hơn giá trị bản thân nó (v).",
+        "Tiền công là giá cả của hàng hóa sức lao động (bề ngoài che giấu như giá cả của lao động). Gồm tiền công thời gian & sản phẩm; tiền công danh nghĩa & thực tế.",
+        "3 phương pháp sản xuất GTTD: Tuyệt đối (kéo dài ngày LĐ / tăng CĐLĐ), Tương đối (tăng NSLĐ xã hội ngành TLSH để rút ngắn thời gian LĐ tất yếu t), Siêu ngạch (tăng NSLĐ cá biệt làm GTCB < GTXH — hình thái biến tướng của GTTD tương đối)."
+      ],
+      "keywords": ["T-H-T'", "sức lao động", "giá trị thặng dư", "tư bản bất biến", "tư bản khả biến", "tuyệt đối", "tương đối", "siêu ngạch", "tiền công"],
+      "images": [
+        { "src": "./assets/study/gk-ch3-suc-lao-dong.jpg", "caption": "Câu 18 Giữa kỳ: Hai điều kiện để sức lao động trở thành hàng hóa" },
+        { "src": "./assets/study/gk-ch3-luong-gia-tri.jpg", "caption": "Câu 16 Giữa kỳ: Kết cấu lượng giá trị hàng hóa W = c + v + m" },
+        { "src": "./assets/study/gk-ch3-tu-ban-kha-bien.jpg", "caption": "Câu 17 Giữa kỳ: Tư bản khả biến (v) là bộ phận biến đổi về lượng trong sản xuất" },
+        { "src": "./assets/study/gk-ch3-tu-ban-co-dinh.jpg", "caption": "Câu 10 Giữa kỳ: Các yếu tố thuộc tư bản cố định (c1)" }
+      ],
+      "practiceMode": "random"
+    },
+    {
+      "id": "ch3-accumulation-forms",
+      "chapter": "Chương 3",
+      "badge": "Trọng tâm thi",
+      "title": "Chương 3.2: Tuần hoàn, Tích lũy tư bản & Các hình thức biểu hiện của GTTD",
+      "summary": "Tuần hoàn và chu chuyển tư bản, tích tụ vs tập trung tư bản, lợi nhuận, lợi nhuận thương nghiệp, lợi tức cho vay và địa tô TBCN.",
+      "bullets": [
+        "Tuần hoàn tư bản trải qua 3 hình thái: Tư bản tiền tệ → Tư bản sản xuất (tạo ra m) → Tư bản hàng hóa (thực hiện m). Tư bản cố định (c1) chịu hao mòn hữu hình và hao mòn vô hình (do tiến bộ kỹ thuật).",
+        "Tích tụ tư bản (tư bản hóa m) làm tăng cả tư bản cá biệt và tư bản xã hội; Tập trung tư bản (sáp nhập tư bản có sẵn) chỉ làm tăng quy mô tư bản cá biệt.",
+        "3 hệ quả của tích lũy tư bản: Tăng cấu tạo hữu cơ c/v; Tăng tích tụ và tập trung tư bản; Tăng chênh lệch thu nhập giữa nhà tư bản và công nhân.",
+        "Lợi nhuận thương nghiệp là một phần GTTD tư bản công nghiệp nhường lại (bán thấp hơn giá trị để thương nghiệp bán đúng giá trị).",
+        "Tư bản cho vay (T - T'): Tách quyền sở hữu và quyền sử dụng, là hình thái phiến diện nhất nhưng được sùng bái nhất; giới hạn lợi tức: 0 < z < Lợi nhuận bình quân (P̄).",
+        "Địa tô TBCN (R): Phần GTTD còn lại sau khi trừ P̄ trả cho địa chủ. Gồm Địa tô chênh lệch I (màu mỡ/vị trí tự nhiên), Chênh lệch II (đầu tư thâm canh — gắn với độc quyền kinh doanh ruộng đất) và Địa tô tuyệt đối (thu trên mọi loại đất do độc quyền tư hữu ruộng đất)."
+      ],
+      "keywords": ["tuần hoàn", "chu chuyển", "hao mòn vô hình", "tích tụ", "tập trung", "lợi nhuận thương nghiệp", "lợi tức", "địa tô chênh lệch", "địa tô tuyệt đối"],
+      "images": [
+        { "src": "./assets/study/gk-ch3-dia-to.jpg", "caption": "Câu 1 Giữa kỳ: Địa tô chênh lệch II thu được trên đất có đầu tư thâm canh" }
+      ],
+      "practiceMode": "random"
+    },
+    {
+      "id": "ch4-monopoly",
+      "chapter": "Chương 4",
+      "badge": "Lý thuyết",
+      "title": "Chương 4: Cạnh tranh, Độc quyền & Độc quyền nhà nước trong CNTB",
+      "summary": "5 đặc điểm kinh tế của CNTB độc quyền theo V.I. Lênin, các hình thức tổ chức độc quyền cổ điển/mới và độc quyền nhà nước.",
+      "bullets": [
+        "CNTB độc quyền là giai đoạn phát triển cao của PTSX TBCN (cuối TK XIX – đầu TK XX). Tự do cạnh tranh đẻ ra tập trung sản xuất → dẫn tới độc quyền, nhưng KHÔNG thủ tiêu cạnh tranh mà làm cạnh tranh đa dạng, gay gắt hơn (3 hình thái).",
+        "Trình tự tổ chức độc quyền từ thấp đến cao: Cartel (thỏa thuận giá, sản lượng) → Syndicate (thống nhất đầu mối lưu thông, độc lập sản xuất) → Trust (thống nhất cả sản xuất và tiêu thụ, trở thành cổ đông) → Consortium (liên kết dọc đa ngành phụ thuộc tài chính).",
+        "Tư bản tài chính = Hợp nhất độc quyền ngân hàng + độc quyền công nghiệp; ngân hàng chuyển từ trung gian sang khống chế nền kinh tế; Đầu sỏ tài chính thống trị qua 'chế độ tham dự' (cổ phiếu khống chế mẹ - con - cháu).",
+        "Xuất khẩu tư bản (FDI trực tiếp, ODA gián tiếp) là đặc trưng của CNTB độc quyền (khác xuất khẩu hàng hóa thời tự do cạnh tranh). Tư bản nhà nước hướng vào kết cấu hạ tầng (mục tiêu kinh tế - chính trị - quân sự); tư bản tư nhân hướng vào ngành chu chuyển nhanh, lãi cao.",
+        "Biểu hiện mới: Concern (độc quyền đa ngành xuyên quốc gia), Conglomerate (gom hãng vừa & nhỏ kiếm lãi chứng khoán), dòng FDI chủ yếu chảy qua lại giữa các nước phát triển dưới vai trò của TNCs.",
+        "Sở hữu trong độc quyền nhà nước là sở hữu tập thể của giai cấp tư sản độc quyền nhằm duy trì và phục vụ lợi ích tư bản độc quyền."
+      ],
+      "keywords": ["Lênin", "Cartel", "Syndicate", "Trust", "Consortium", "tư bản tài chính", "chế độ tham dự", "xuất khẩu tư bản", "Concern", "Conglomerate", "độc quyền nhà nước"],
+      "images": [
+        { "src": "./assets/study/de-1004-p1.jpg", "caption": "Đề làm thử Mã đề 1004: Các câu hỏi trắc nghiệm trọng tâm Chương 4 & 6" }
+      ],
+      "practiceMode": "random"
+    },
+    {
+      "id": "ch5-vietnam-market",
+      "chapter": "Chương 5",
+      "badge": "Lý thuyết",
+      "title": "Chương 5: Kinh tế thị trường định hướng XHCN & Các quan hệ lợi ích kinh tế ở Việt Nam",
+      "summary": "5 đặc trưng của KTTT định hướng XHCN ở Việt Nam, hoàn thiện thể chế và vai trò Nhà nước trong hài hòa các quan hệ lợi ích.",
+      "bullets": [
+        "Mục tiêu tổng quát: Phát triển LLSX, xây dựng cơ sở vật chất - kỹ thuật của CNXH, thực hiện 'dân giàu, nước mạnh, dân chủ, công bằng, văn minh'.",
+        "Sở hữu & thành phần kinh tế: Nhiều hình thức sở hữu, nhiều thành phần kinh tế, trong đó Kinh tế nhà nước giữ vai trò chủ đạo, Kinh tế tư nhân là một động lực quan trọng.",
+        "Phân phối & công bằng xã hội: Phân phối theo lao động, hiệu quả kinh tế và phúc lợi phản ánh định hướng XHCN; gắn tăng trưởng với công bằng xã hội ngay trong từng bước, từng chính sách.",
+        "Hoàn thiện thể chế KTTT (do chưa đồng bộ, chưa đầy đủ, hiệu lực chưa cao): Thể chế hóa đầy đủ 4 quyền tài sản (sở hữu, sử dụng, định đoạt, hưởng lợi), phân biệt rõ tài sản công kinh doanh và tài sản chính sách xã hội.",
+        "Lợi ích kinh tế (lợi ích vật chất) là động lực trực tiếp của các chủ thể; chịu ảnh hưởng của 4 nhân tố (LLSX, địa vị trong QHSX, chính sách phân phối của Nhà nước, hội nhập quốc tế).",
+        "Nguyên tắc giải quyết mâu thuẫn lợi ích kinh tế: Có sự tham gia của các bên liên quan, có nhân nhượng và đặt lợi ích đất nước lên trên hết."
+      ],
+      "keywords": ["KTTT định hướng XHCN", "kinh tế nhà nước", "kinh tế tư nhân", "thể chế kinh tế", "quyền tài sản", "lợi ích kinh tế", "mâu thuẫn lợi ích"],
+      "images": [
+        { "src": "./assets/study/de-1001-p1.jpg", "caption": "Đề làm thử Mã đề 1001: Tổng hợp câu hỏi lý thuyết các chương" }
+      ],
+      "practiceMode": "random"
+    },
+    {
+      "id": "ch6-industrialization",
+      "chapter": "Chương 6",
+      "badge": "Lý thuyết",
+      "title": "Chương 6: Công nghiệp hóa, Hiện đại hóa & Hội nhập kinh tế quốc tế của Việt Nam",
+      "summary": "4 cuộc Cách mạng công nghiệp, 3 mô hình CNH trên thế giới, cơ cấu kinh tế, hội nhập quốc tế và xây dựng nền kinh tế độc lập tự chủ.",
+      "bullets": [
+        "4 cuộc CMCN: 1.0 (Anh, giữa TK XVIII–XIX, ngành dệt, máy hơi nước cơ khí hóa); 2.0 (nửa cuối TK XIX–đầu XX, điện năng, dây chuyền hàng loạt); 3.0 (cuối thập niên 60 TK XX, CNTT, tự động hóa); 4.0 (đề cập 2011 tại Đức, vật lý/in 3D + số/AI/IoT/Big Data + sinh học/gen).",
+        "3 mô hình CNH: Cổ điển ở Anh (60–80 năm, bắt đầu từ công nghiệp nhẹ/dệt); Kiểu Liên Xô cũ (ưu tiên công nghiệp nặng — Việt Nam áp dụng trước Đổi mới 1986 từ Đại hội III 9/1960); Nhật Bản & NICs (rút ngắn 20–30 năm, hướng xuất khẩu, công nghệ nhiều tầng).",
+        "Cơ cấu kinh tế gồm cơ cấu ngành, vùng và thành phần kinh tế — trong đó Cơ cấu ngành kinh tế giữ vị trí quan trọng nhất.",
+        "Kinh tế tri thức gắn với CMCN 4.0: Tri thức là lực lượng sản xuất trực tiếp; làm suy giảm lợi thế nhân công rẻ và tài nguyên thô.",
+        "Hội nhập kinh tế quốc tế: Việt Nam gia nhập ASEAN (1995), AFTA (1996), APEC (1998), WTO (2007). Toàn cầu hóa nổi trội nhất ở phương diện kinh tế; Doanh nghiệp và doanh nhân là lực lượng nòng cốt.",
+        "Độc lập, tự chủ và hội nhập quốc tế có quan hệ biện chứng, hỗ trợ lẫn nhau; đẩy mạnh CNH-HĐH là nhiệm vụ trọng tâm để xây dựng nền kinh tế độc lập, tự chủ."
+      ],
+      "keywords": ["CMCN 1.0 2.0 3.0 4.0", "2011 Đức", "NICs", "cơ cấu ngành", "kinh tế tri thức", "ASEAN 1995", "WTO 2007", "độc lập tự chủ"],
+      "images": [
+        { "src": "./assets/study/de-1002-p1.jpg", "caption": "Đề làm thử Mã đề 1002: Câu hỏi về các cuộc CMCN, tiền tệ và hội nhập" }
+      ],
+      "practiceMode": "random"
+    }
+  ]
+}
