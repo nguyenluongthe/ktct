@@ -295,7 +295,7 @@
         </div>
 
         <!-- Invite Link -->
-        <div class="space-y-2">
+        <div id="wait-invite-section" class="space-y-2">
           <label class="block text-xs font-semibold text-muted uppercase tracking-wider">Link mời</label>
           <div class="flex gap-2">
             <input id="invite-link-input" type="text" readonly
@@ -653,7 +653,7 @@
           const connected = snap.val() === true;
           if (connected) {
             connDot.className = 'w-2 h-2 rounded-full bg-ok';
-            connText.textContent = 'Trực tuyến (Firebase)';
+            connText.textContent = 'Trực tuyến';
           } else {
             connDot.className = 'w-2 h-2 rounded-full bg-amber-400';
             connText.textContent = 'Đang nối lại...';
@@ -1135,13 +1135,16 @@
     });
 
     function setupWaitingRoom(code, setKey) {
+      const isHost = state.role === 'host';
       document.getElementById('wait-room-code').textContent = code;
       document.getElementById('wait-set-label').textContent = SET_LABELS[setKey] || SET_LABELS['random'];
       const inviteUrl = window.location.href.split('#')[0] + '#room=' + code;
       document.getElementById('invite-link-input').value = inviteUrl;
-      document.getElementById('preview-env-note').classList.toggle('hidden', !isPreviewEnv());
-      document.getElementById('wait-host-controls').classList.toggle('hidden', state.role !== 'host');
-      document.getElementById('wait-guest-notice').classList.toggle('hidden', state.role !== 'guest');
+      document.getElementById('preview-env-note').classList.toggle('hidden', !isHost || !isPreviewEnv());
+      document.getElementById('btn-copy-code').classList.toggle('hidden', !isHost);
+      document.getElementById('wait-invite-section').classList.toggle('hidden', !isHost);
+      document.getElementById('wait-host-controls').classList.toggle('hidden', !isHost);
+      document.getElementById('wait-guest-notice').classList.toggle('hidden', isHost);
     }
 
     document.getElementById('btn-copy-link').addEventListener('click', () => {
@@ -1167,8 +1170,13 @@
         const guestStatusEl = document.getElementById('wait-guest-status');
         const guestCard = document.getElementById('wait-guest-card');
         const startBtn = document.getElementById('btn-start-remote');
+        const isHost = state.role === 'host';
+        const hasGuest = Boolean(guest && guest.id);
 
-        if (guest && guest.id) {
+        document.getElementById('btn-copy-code').classList.toggle('hidden', !isHost);
+        document.getElementById('wait-invite-section').classList.toggle('hidden', !isHost || hasGuest);
+
+        if (hasGuest) {
           guestNameEl.textContent = guest.name || 'Người chơi 2';
           guestNameEl.className = 'text-sm font-semibold text-ink truncate';
           guestStatusEl.innerHTML = `<span class="inline-flex items-center gap-1 text-ok font-medium"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Sẵn sàng</span>`;
