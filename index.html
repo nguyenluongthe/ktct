@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -37,25 +38,38 @@
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
+
     .card {
       background: #FFFFFF;
       border: 1px solid #E5E7EB;
       border-radius: 12px;
       box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
     }
+
     .fade-in {
       animation: fadeIn 0.2s ease-out;
     }
+
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
   </style>
 </head>
+
 <body class="min-h-screen flex flex-col">
 
   <!-- Toast -->
-  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-xl bg-ink text-white text-xs sm:text-sm font-medium shadow-md"></div>
+  <div id="toast"
+    class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-xl bg-ink text-white text-xs sm:text-sm font-medium shadow-md">
+  </div>
 
   <!-- Header -->
   <header class="w-full border-b border-line bg-surface/95 sticky top-0 z-30">
@@ -69,7 +83,8 @@
           <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="conn-text">Đang khởi tạo</span>
         </span>
-        <button id="btn-exit" class="hidden text-xs font-medium text-muted hover:text-ink px-2.5 py-1.5 rounded-lg border border-line hover:bg-canvas transition">
+        <button id="btn-exit"
+          class="hidden text-xs font-medium text-muted hover:text-ink px-2.5 py-1.5 rounded-lg border border-line hover:bg-canvas transition">
           Thoát
         </button>
       </div>
@@ -80,8 +95,10 @@
   <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col justify-center">
 
     <!-- In-App Browser Notice (Zalo / Messenger / Facebook) -->
-    <div id="inapp-browser-notice" class="hidden max-w-md mx-auto w-full mb-4 px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs leading-relaxed">
-      <span class="font-semibold">Mẹo kết nối ổn định:</span> Bạn đang mở trong Zalo/Messenger. Hãy chọn <b>Mở bằng Chrome / Safari</b> nếu kết nối chậm.
+    <div id="inapp-browser-notice"
+      class="hidden max-w-md mx-auto w-full mb-4 px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs leading-relaxed">
+      <span class="font-semibold">Mẹo kết nối ổn định:</span> Bạn đang mở trong Zalo/Messenger. Hãy chọn <b>Mở bằng
+        Chrome / Safari</b> nếu kết nối chậm.
     </div>
 
     <!-- ==================== 0. DIRECT INVITE JOIN CARD (#room=CODE) ==================== -->
@@ -97,12 +114,14 @@
 
         <div class="space-y-3">
           <div>
-            <label for="direct-guest-name" class="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Nhập tên của bạn</label>
+            <label for="direct-guest-name"
+              class="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Nhập tên của bạn</label>
             <input id="direct-guest-name" type="text" maxlength="20" placeholder="Nhập tên của bạn"
               class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas text-sm text-ink focus:outline-none focus:bg-surface focus:border-p2 transition" />
           </div>
           <p id="direct-join-error" class="hidden text-xs font-medium text-err"></p>
-          <button id="btn-direct-join" class="w-full py-3 rounded-xl bg-p2 hover:bg-teal-700 text-white text-sm font-semibold transition disabled:opacity-50">
+          <button id="btn-direct-join"
+            class="w-full py-3 rounded-xl bg-p2 hover:bg-teal-700 text-white text-sm font-semibold transition disabled:opacity-50">
             Vào trận
           </button>
         </div>
@@ -130,10 +149,12 @@
       <!-- REMOTE PANEL -->
       <div id="panel-remote" class="max-w-md mx-auto w-full card p-6 space-y-5">
         <div class="flex border-b border-line">
-          <button id="subtab-create" class="flex-1 pb-2.5 text-sm font-semibold text-p1 border-b-2 border-p1 transition">
+          <button id="subtab-create"
+            class="flex-1 pb-2.5 text-sm font-semibold text-p1 border-b-2 border-p1 transition">
             Tạo phòng
           </button>
-          <button id="subtab-join" class="flex-1 pb-2.5 text-sm font-medium text-muted hover:text-ink border-b-2 border-transparent transition">
+          <button id="subtab-join"
+            class="flex-1 pb-2.5 text-sm font-medium text-muted hover:text-ink border-b-2 border-transparent transition">
             Vào phòng bằng mã
           </button>
         </div>
@@ -141,12 +162,14 @@
         <!-- Create Room -->
         <div id="form-create" class="space-y-4">
           <div>
-            <label for="host-name" class="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Tên của bạn</label>
+            <label for="host-name" class="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Tên
+              của bạn</label>
             <input id="host-name" type="text" maxlength="20" placeholder="Nhập tên của bạn"
               class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas text-sm text-ink focus:outline-none focus:bg-surface focus:border-p1 transition" />
           </div>
           <div>
-            <label for="remote-set-select" class="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Chọn bộ đề</label>
+            <label for="remote-set-select"
+              class="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Chọn bộ đề</label>
             <select id="remote-set-select"
               class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas text-sm text-ink focus:outline-none focus:bg-surface focus:border-p1 transition">
               <option value="random" selected>Trộn đề ngẫu nhiên (ưu tiên câu chưa chơi)</option>
@@ -158,7 +181,8 @@
             </select>
           </div>
           <div>
-            <label for="remote-count-select" class="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Số câu mỗi trận</label>
+            <label for="remote-count-select"
+              class="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Số câu mỗi trận</label>
             <select id="remote-count-select"
               class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas text-sm text-ink focus:outline-none focus:bg-surface focus:border-p1 transition">
               <option value="10">10 câu</option>
@@ -166,7 +190,8 @@
               <option value="20">20 câu</option>
             </select>
           </div>
-          <button id="btn-create-room" class="w-full py-3 rounded-xl bg-p1 hover:bg-blue-700 text-white text-sm font-semibold transition disabled:opacity-50">
+          <button id="btn-create-room"
+            class="w-full py-3 rounded-xl bg-p1 hover:bg-blue-700 text-white text-sm font-semibold transition disabled:opacity-50">
             Tạo phòng
           </button>
         </div>
@@ -174,17 +199,20 @@
         <!-- Join Room -->
         <div id="form-join" class="hidden space-y-4">
           <div>
-            <label for="join-code" class="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Mã phòng</label>
+            <label for="join-code" class="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Mã
+              phòng</label>
             <input id="join-code" type="text" maxlength="6" placeholder="Nhập mã 6 ký tự"
               class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas text-sm font-semibold uppercase tracking-widest text-ink focus:outline-none focus:bg-surface focus:border-p2 transition" />
           </div>
           <div>
-            <label for="guest-name" class="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Tên của bạn</label>
+            <label for="guest-name" class="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Tên
+              của bạn</label>
             <input id="guest-name" type="text" maxlength="20" placeholder="Nhập tên của bạn"
               class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas text-sm text-ink focus:outline-none focus:bg-surface focus:border-p2 transition" />
           </div>
           <p id="join-error" class="hidden text-xs font-medium text-err"></p>
-          <button id="btn-join-room" class="w-full py-3 rounded-xl bg-p2 hover:bg-teal-700 text-white text-sm font-semibold transition disabled:opacity-50">
+          <button id="btn-join-room"
+            class="w-full py-3 rounded-xl bg-p2 hover:bg-teal-700 text-white text-sm font-semibold transition disabled:opacity-50">
             Vào trận
           </button>
         </div>
@@ -194,18 +222,21 @@
       <div id="panel-local" class="hidden max-w-md mx-auto w-full card p-6 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="local-p1-name" class="block text-xs font-semibold text-p1 uppercase tracking-wider mb-1.5">Người chơi 1 (Q W E R)</label>
+            <label for="local-p1-name" class="block text-xs font-semibold text-p1 uppercase tracking-wider mb-1.5">Người
+              chơi 1 (Q W E R)</label>
             <input id="local-p1-name" type="text" maxlength="18" placeholder="Nhập tên" value="Người chơi 1"
               class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas text-sm text-ink focus:outline-none focus:bg-surface focus:border-p1 transition" />
           </div>
           <div>
-            <label for="local-p2-name" class="block text-xs font-semibold text-p2 uppercase tracking-wider mb-1.5">Người chơi 2 (U I O P)</label>
+            <label for="local-p2-name" class="block text-xs font-semibold text-p2 uppercase tracking-wider mb-1.5">Người
+              chơi 2 (U I O P)</label>
             <input id="local-p2-name" type="text" maxlength="18" placeholder="Nhập tên" value="Người chơi 2"
               class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas text-sm text-ink focus:outline-none focus:bg-surface focus:border-p2 transition" />
           </div>
         </div>
         <div>
-          <label for="local-set-select" class="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Chọn bộ đề</label>
+          <label for="local-set-select"
+            class="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Chọn bộ đề</label>
           <select id="local-set-select"
             class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas text-sm text-ink focus:outline-none focus:bg-surface focus:border-p1 transition">
             <option value="random" selected>Trộn đề ngẫu nhiên (ưu tiên câu chưa chơi)</option>
@@ -217,7 +248,8 @@
           </select>
         </div>
         <div>
-          <label for="local-count-select" class="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Số câu mỗi trận</label>
+          <label for="local-count-select"
+            class="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">Số câu mỗi trận</label>
           <select id="local-count-select"
             class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas text-sm text-ink focus:outline-none focus:bg-surface focus:border-p1 transition">
             <option value="10">10 câu</option>
@@ -225,7 +257,8 @@
             <option value="20">20 câu</option>
           </select>
         </div>
-        <button id="btn-start-local" class="w-full py-3 rounded-xl bg-ink hover:bg-gray-800 text-white text-sm font-semibold transition">
+        <button id="btn-start-local"
+          class="w-full py-3 rounded-xl bg-ink hover:bg-gray-800 text-white text-sm font-semibold transition">
           Bắt đầu
         </button>
       </div>
@@ -252,8 +285,13 @@
             <p class="text-xs font-medium text-muted">Mã phòng</p>
             <p id="wait-room-code" class="text-2xl font-bold tracking-widest text-ink mt-0.5">------</p>
           </div>
-          <button id="btn-copy-code" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-canvas hover:bg-gray-100 text-xs font-medium text-ink transition">
-            <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <button id="btn-copy-code"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-canvas hover:bg-gray-100 text-xs font-medium text-ink transition">
+            <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" stroke-width="1.75"
+              viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
             <span>Sao chép mã</span>
           </button>
         </div>
@@ -269,13 +307,18 @@
           <div class="flex gap-2">
             <input id="invite-link-input" type="text" readonly
               class="flex-1 px-3 py-2 rounded-xl border border-line bg-canvas text-xs text-muted select-all focus:outline-none" />
-            <button id="btn-copy-link" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-ink hover:bg-gray-800 text-white text-xs font-semibold whitespace-nowrap transition">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <button id="btn-copy-link"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-ink hover:bg-gray-800 text-white text-xs font-semibold whitespace-nowrap transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
               <span>Sao chép link mời</span>
             </button>
           </div>
           <p id="preview-env-note" class="hidden text-[11px] text-muted leading-relaxed pt-1">
-            Lưu ý: Đường dẫn xem trước nội bộ không mở được trên máy khác (sẽ báo 404). Hãy tải file HTML này và đưa lên GitHub Pages hoặc Netlify Drop để gửi link mời trực tiếp cho đối thủ.
+            Lưu ý: Đường dẫn xem trước nội bộ không mở được trên máy khác (sẽ báo 404). Hãy tải file HTML này và đưa lên
+            GitHub Pages hoặc Netlify Drop để gửi link mời trực tiếp cho đối thủ.
           </p>
         </div>
 
@@ -285,7 +328,9 @@
             <p class="text-[11px] font-semibold uppercase tracking-wider text-p1 mb-1">Người chơi 1</p>
             <p id="wait-host-name" class="text-sm font-semibold text-ink truncate">---</p>
             <p class="text-xs text-ok mt-1 font-medium inline-flex items-center gap-1">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
               <span>Sẵn sàng</span>
             </p>
           </div>
@@ -332,9 +377,14 @@
               <span id="meta-chapter" class="font-medium text-muted">Chương 2</span>
             </div>
             <div class="flex items-center justify-center gap-2">
-              <span id="meta-diff" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-gray-100 text-muted">Dễ</span>
+              <span id="meta-diff"
+                class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-gray-100 text-muted">Dễ</span>
               <span class="inline-flex items-center gap-1 text-sm font-bold text-ink tabular-nums">
-                <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+                <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" stroke-width="1.75"
+                  viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9" />
+                  <path stroke-linecap="round" d="M12 7v5l3 2" />
+                </svg>
                 <span id="meta-timer">20s</span>
               </span>
             </div>
@@ -354,7 +404,8 @@
 
         <!-- Timer Bar -->
         <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden mt-4">
-          <div id="timer-progress" class="h-full bg-p1 rounded-full transition-all duration-100" style="width: 100%"></div>
+          <div id="timer-progress" class="h-full bg-p1 rounded-full transition-all duration-100" style="width: 100%">
+          </div>
         </div>
       </div>
 
@@ -373,10 +424,18 @@
               <span class="text-muted font-normal">Q W E R</span>
             </div>
             <div class="grid grid-cols-4 gap-2">
-              <button class="local-ans-btn py-2 rounded-lg bg-surface border border-line hover:border-p1 text-xs font-semibold text-ink transition" data-p="1" data-idx="0">A</button>
-              <button class="local-ans-btn py-2 rounded-lg bg-surface border border-line hover:border-p1 text-xs font-semibold text-ink transition" data-p="1" data-idx="1">B</button>
-              <button class="local-ans-btn py-2 rounded-lg bg-surface border border-line hover:border-p1 text-xs font-semibold text-ink transition" data-p="1" data-idx="2">C</button>
-              <button class="local-ans-btn py-2 rounded-lg bg-surface border border-line hover:border-p1 text-xs font-semibold text-ink transition" data-p="1" data-idx="3">D</button>
+              <button
+                class="local-ans-btn py-2 rounded-lg bg-surface border border-line hover:border-p1 text-xs font-semibold text-ink transition"
+                data-p="1" data-idx="0">A</button>
+              <button
+                class="local-ans-btn py-2 rounded-lg bg-surface border border-line hover:border-p1 text-xs font-semibold text-ink transition"
+                data-p="1" data-idx="1">B</button>
+              <button
+                class="local-ans-btn py-2 rounded-lg bg-surface border border-line hover:border-p1 text-xs font-semibold text-ink transition"
+                data-p="1" data-idx="2">C</button>
+              <button
+                class="local-ans-btn py-2 rounded-lg bg-surface border border-line hover:border-p1 text-xs font-semibold text-ink transition"
+                data-p="1" data-idx="3">D</button>
             </div>
           </div>
           <div class="p-3.5 rounded-xl bg-canvas border border-line space-y-2.5">
@@ -385,10 +444,18 @@
               <span class="text-muted font-normal">U I O P</span>
             </div>
             <div class="grid grid-cols-4 gap-2">
-              <button class="local-ans-btn py-2 rounded-lg bg-surface border border-line hover:border-p2 text-xs font-semibold text-ink transition" data-p="2" data-idx="0">A</button>
-              <button class="local-ans-btn py-2 rounded-lg bg-surface border border-line hover:border-p2 text-xs font-semibold text-ink transition" data-p="2" data-idx="1">B</button>
-              <button class="local-ans-btn py-2 rounded-lg bg-surface border border-line hover:border-p2 text-xs font-semibold text-ink transition" data-p="2" data-idx="2">C</button>
-              <button class="local-ans-btn py-2 rounded-lg bg-surface border border-line hover:border-p2 text-xs font-semibold text-ink transition" data-p="2" data-idx="3">D</button>
+              <button
+                class="local-ans-btn py-2 rounded-lg bg-surface border border-line hover:border-p2 text-xs font-semibold text-ink transition"
+                data-p="2" data-idx="0">A</button>
+              <button
+                class="local-ans-btn py-2 rounded-lg bg-surface border border-line hover:border-p2 text-xs font-semibold text-ink transition"
+                data-p="2" data-idx="1">B</button>
+              <button
+                class="local-ans-btn py-2 rounded-lg bg-surface border border-line hover:border-p2 text-xs font-semibold text-ink transition"
+                data-p="2" data-idx="2">C</button>
+              <button
+                class="local-ans-btn py-2 rounded-lg bg-surface border border-line hover:border-p2 text-xs font-semibold text-ink transition"
+                data-p="2" data-idx="3">D</button>
             </div>
           </div>
         </div>
@@ -407,7 +474,8 @@
             <span id="auto-next-hint" class="text-xs text-muted"></span>
             <div class="flex items-center gap-2 ml-auto">
               <span id="guest-wait-next" class="hidden text-xs text-muted">Chuyển câu tự động...</span>
-              <button id="btn-next-question" class="px-5 py-2.5 rounded-xl bg-ink hover:bg-gray-800 text-white text-sm font-semibold transition">
+              <button id="btn-next-question"
+                class="px-5 py-2.5 rounded-xl bg-ink hover:bg-gray-800 text-white text-sm font-semibold transition">
                 Câu tiếp theo
               </button>
             </div>
@@ -456,7 +524,8 @@
 
         <!-- Rematch with Set Selector -->
         <div id="rematch-controls" class="pt-2 border-t border-line space-y-3 text-left">
-          <label for="rematch-set-select" class="block text-xs font-semibold text-muted uppercase tracking-wider">Đổi bộ đề & số câu cho ván mới</label>
+          <label for="rematch-set-select" class="block text-xs font-semibold text-muted uppercase tracking-wider">Đổi bộ
+            đề & số câu cho ván mới</label>
           <div class="flex flex-col sm:flex-row gap-2.5">
             <select id="rematch-set-select"
               class="flex-1 px-3.5 py-2.5 rounded-xl border border-line bg-canvas text-sm text-ink focus:outline-none focus:bg-surface focus:border-p1 transition">
@@ -473,7 +542,8 @@
               <option value="15" selected>15 câu</option>
               <option value="20">20 câu</option>
             </select>
-            <button id="btn-rematch" class="px-5 py-2.5 rounded-xl bg-p1 hover:bg-blue-700 text-white text-sm font-semibold whitespace-nowrap transition">
+            <button id="btn-rematch"
+              class="px-5 py-2.5 rounded-xl bg-p1 hover:bg-blue-700 text-white text-sm font-semibold whitespace-nowrap transition">
               Chơi ván mới
             </button>
           </div>
@@ -481,7 +551,8 @@
         <p id="guest-rematch-notice" class="hidden text-xs text-muted">Đang chờ chủ phòng chọn bộ đề cho ván mới...</p>
 
         <div class="flex justify-center">
-          <button id="btn-back-lobby" class="px-5 py-2 rounded-xl border border-line bg-surface hover:bg-canvas text-ink text-xs font-semibold transition">
+          <button id="btn-back-lobby"
+            class="px-5 py-2 rounded-xl border border-line bg-surface hover:bg-canvas text-ink text-xs font-semibold transition">
             Về màn hình chính
           </button>
         </div>
@@ -497,14 +568,15 @@
   </main>
 
   <!-- Network Debug Status Bar (visible in Lobby / Direct Join / Waiting Room) -->
-  <div id="net-debug-bar" class="fixed bottom-2 left-1/2 -translate-x-1/2 z-40 max-w-[94vw] px-3 py-1.5 rounded-lg bg-ink/85 text-white/90 text-[11px] font-mono shadow-sm backdrop-blur-sm truncate">
+  <div id="net-debug-bar"
+    class="fixed bottom-2 left-1/2 -translate-x-1/2 z-40 max-w-[94vw] px-3 py-1.5 rounded-lg bg-ink/85 text-white/90 text-[11px] font-mono shadow-sm backdrop-blur-sm truncate">
     [Relay] Đang khởi tạo...
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getDatabase, ref, set, get, update, onValue, remove } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-    import { firebaseConfig } from "./firebase-config.js";
+    import { firebaseConfig } from "./firebase-config.js?v=2";
 
     const SET_LABELS = {
       '1': 'Bộ đề 1: Cốt lõi Hàng hóa, Tiền tệ & Giá trị thặng dư',
@@ -524,7 +596,7 @@
     async function loadQuestions() {
       if (QUESTIONS.length > 0) return QUESTIONS;
       if (!questionsPromise) {
-        questionsPromise = fetch('./questions.json')
+        questionsPromise = fetch('./questions.json?v=2')
           .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.json();
@@ -583,7 +655,8 @@
     }
 
     function isConfigFilled(cfg) {
-      return Boolean(cfg && cfg.apiKey && cfg.databaseURL && cfg.projectId);
+      const ok = (v) => typeof v === 'string' && v.trim().length > 0 && !v.includes('YOUR_');
+      return Boolean(cfg && ok(cfg.apiKey) && ok(cfg.databaseURL) && ok(cfg.projectId));
     }
 
     async function initNetwork() {
@@ -1164,7 +1237,7 @@
         clearTimers();
         showScreen('result');
         let history = [];
-        try { history = JSON.parse(data.historyJson || '[]'); } catch {}
+        try { history = JSON.parse(data.historyJson || '[]'); } catch { }
         renderResultScreen(
           host.name || 'Người chơi 1', data.scores?.host ?? host.score ?? 0, host.correct || 0, host.maxStreak || 0,
           guest?.name || 'Người chơi 2', data.scores?.guest ?? guest?.score ?? 0, guest?.correct || 0, guest?.maxStreak || 0,
@@ -1214,7 +1287,7 @@
       diffEl.textContent = q.level;
       diffEl.className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold ' + (
         q.level === 'Khó' ? 'bg-errBg text-err' :
-        q.level === 'Trung bình' ? 'bg-amber-50 text-amber-700' : 'bg-okBg text-ok'
+          q.level === 'Trung bình' ? 'bg-amber-50 text-amber-700' : 'bg-okBg text-ok'
       );
 
       document.getElementById('question-text').textContent = q.question;
@@ -1340,7 +1413,7 @@
       const newGuestScore = (data.scores?.guest ?? guest.score ?? 0) + gRes.points;
 
       let history = [];
-      try { history = JSON.parse(data.historyJson || '[]'); } catch {}
+      try { history = JSON.parse(data.historyJson || '[]'); } catch { }
       history.push({ qIdx, p1: hPick, p2: gPick });
 
       await syncRoomUpdate({
@@ -1417,7 +1490,7 @@
       diffEl.textContent = q.level;
       diffEl.className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold ' + (
         q.level === 'Khó' ? 'bg-errBg text-err' :
-        q.level === 'Trung bình' ? 'bg-amber-50 text-amber-700' : 'bg-okBg text-ok'
+          q.level === 'Trung bình' ? 'bg-amber-50 text-amber-700' : 'bg-okBg text-ok'
       );
 
       document.getElementById('question-text').textContent = q.question;
@@ -1672,9 +1745,9 @@
       }
       if (firebaseReady && state.roomCode) {
         if (state.role === 'host') {
-          remove(roomRef(state.roomCode)).catch(() => {});
+          remove(roomRef(state.roomCode)).catch(() => { });
         } else if (state.role === 'guest' && state.roomData?.status === 'waiting') {
-          update(roomRef(state.roomCode), { guest: null, updatedAt: Date.now() }).catch(() => {});
+          update(roomRef(state.roomCode), { guest: null, updatedAt: Date.now() }).catch(() => { });
         }
       }
       state.roomCode = null;
@@ -1691,9 +1764,10 @@
 
     // Boot
     updatePlayedCounterUI();
-    loadQuestions().catch(() => {});
+    loadQuestions().catch(() => { });
     checkHashRoute();
     initNetwork();
   </script>
 </body>
+
 </html>
