@@ -583,7 +583,7 @@
     async function loadQuestions() {
       if (QUESTIONS.length > 0) return QUESTIONS;
       if (!questionsPromise) {
-        questionsPromise = fetch('./questions.json?v=2')
+        questionsPromise = fetch('./questions.json?v=3')
           .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.json();
@@ -610,6 +610,8 @@
 
     // ==================== FIREBASE REALTIME DATABASE (PORT 443) ====================
     const ROOM_TTL_MS = 2 * 60 * 60 * 1000;
+    const QUESTION_TIME_SEC = 60;
+    const AUTO_NEXT_MS = 1800;
 
     function generateClientId() {
       if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -621,6 +623,11 @@
     const myClientId = generateClientId();
     let rtdb = null;
     let firebaseReady = false;
+    let serverTimeOffset = 0;
+
+    function serverNow() {
+      return Date.now() + serverTimeOffset;
+    }
 
     const connDot = document.getElementById('conn-dot');
     const connText = document.getElementById('conn-text');
@@ -648,6 +655,10 @@
         firebaseReady = true;
         connDot.className = 'w-2 h-2 rounded-full bg-amber-400';
         connText.textContent = 'Đang kết nối...';
+
+        onValue(ref(rtdb, '.info/serverTimeOffset'), (snap) => {
+          serverTimeOffset = Number(snap.val()) || 0;
+        });
 
         onValue(ref(rtdb, '.info/connected'), (snap) => {
           const connected = snap.val() === true;
@@ -721,6 +732,7 @@
       timerId: null,
       autoNextId: null,
       scoredIndex: -1,
+      advancingIndex: -1,
       playedIds: loadPlayedIds(),
       local: {
         setKey: 'random',
@@ -800,30 +812,35 @@
       let selected = [];
 
       if (setKey === 'random') {
-        // Exact 70% Ch2-3 and balanced Dễ -> Trung bình -> Khó structure for 10 / 15 / 20 questions
+        // Exact 70% Ch2-3, balanced Dễ -> Trung bình -> Khó, always mixing real KTCT math exercises
         const planByCount = {
           10: [
-            { level: 'Dễ', core: 2, other: 1 },
-            { level: 'Trung bình', core: 3, other: 1 },
-            { level: 'Khó', core: 2, other: 1 }
+            { level: 'Dễ', core: 2, other: 1, mathMin: 0 },
+            { level: 'Trung bình', core: 3, other: 1, mathMin: 1 },
+            { level: 'Khó', core: 2, other: 1, mathMin: 2 }
           ],
           15: [
-            { level: 'Dễ', core: 4, other: 1 },
-            { level: 'Trung bình', core: 4, other: 1 },
-            { level: 'Khó', core: 3, other: 2 }
+            { level: 'Dễ', core: 4, other: 1, mathMin: 0 },
+            { level: 'Trung bình', core: 4, other: 1, mathMin: 1 },
+            { level: 'Khó', core: 3, other: 2, mathMin: 2 }
           ],
           20: [
-            { level: 'Dễ', core: 5, other: 2 },
-            { level: 'Trung bình', core: 5, other: 2 },
-            { level: 'Khó', core: 4, other: 2 }
+            { level: 'Dễ', core: 5, other: 2, mathMin: 0 },
+            { level: 'Trung bình', core: 5, other: 2, mathMin: 1 },
+            { level: 'Khó', core: 4, other: 2, mathMin: 3 }
           ]
         };
         const chosenIds = new Set();
         for (const tier of planByCount[count]) {
-          const tierItems = shuffle([
-            ...pickPool(q => q.level === tier.level && isCore(q), tier.core, chosenIds),
-            ...pickPool(q => q.level === tier.level && !isCore(q), tier.other, chosenIds)
-          ]);
+          const mathPicked = tier.mathMin > 0
+            ? pickPool(q => q.level === tier.level && isMathQuestion(q), tier.mathMin, chosenIds)
+            : [];
+          const remainCore = Math.max(0, tier.core - mathPicked.length);
+          const corePicked = remainCore > 0
+            ? pickPool(q => q.level === tier.level && isCore(q), remainCore, chosenIds)
+            : [];
+          const otherPicked = pickPool(q => q.level === tier.level && !isCore(q), tier.other, chosenIds);
+          const tierItems = shuffle([...mathPicked, ...corePicked, ...otherPicked]);
           selected.push(...tierItems);
         }
       } else if (setKey === 'math') {
@@ -1198,6 +1215,7 @@
         const guestAns = data.answers?.guest ?? null;
         if (state.role === 'host' && data.status === 'playing') {
           if (hostAns !== null && guestAns !== null && state.scoredIndex !== data.currentIndex) {
+            clearTimers();
             finalizeRemoteQuestion(data);
           }
         }
@@ -1217,11 +1235,12 @@
     document.getElementById('btn-start-remote').addEventListener('click', async () => {
       if (state.role !== 'host' || !state.roomCode || !state.roomData) return;
       state.scoredIndex = -1;
+      state.advancingIndex = -1;
       const d = state.roomData;
       await syncRoomUpdate({
         status: 'playing',
         currentIndex: 0,
-        questionStartTime: Date.now(),
+        questionStartTime: serverNow(),
         host: { ...d.host, score: 0, correct: 0, streak: 0, maxStreak: 0, lastDelta: 0 },
         guest: d.guest ? { ...d.guest, score: 0, correct: 0, streak: 0, maxStreak: 0, lastDelta: 0 } : null,
         answers: { host: null, guest: null },
@@ -1307,14 +1326,15 @@
 
       if (!isReveal) {
         document.getElementById('reveal-panel').classList.add('hidden');
+        const qTime = QUESTION_TIME_SEC;
         const updateTimer = () => {
-          const elapsed = (Date.now() - data.questionStartTime) / 1000;
-          const left = Math.max(0, q.time - elapsed);
+          const elapsed = (serverNow() - data.questionStartTime) / 1000;
+          const left = Math.min(qTime, Math.max(0, qTime - elapsed));
           timerText.textContent = `${Math.ceil(left)}s`;
-          timerBar.style.width = `${(left / q.time) * 100}%`;
-          timerBar.className = 'h-full rounded-full transition-all duration-100 ' + (left <= 5 ? 'bg-err' : 'bg-p1');
+          timerBar.style.width = `${(left / qTime) * 100}%`;
+          timerBar.className = 'h-full rounded-full transition-all duration-100 ' + (left <= 10 ? 'bg-err' : 'bg-p1');
           if (left <= 0) {
-            clearInterval(state.timerId);
+            clearTimers();
             if (state.role === 'host' && state.scoredIndex !== data.currentIndex) {
               finalizeRemoteQuestion(data);
             }
@@ -1336,10 +1356,13 @@
           nextBtn.classList.remove('hidden');
           waitNext.classList.add('hidden');
           nextBtn.textContent = data.currentIndex === questionIds.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo';
-          startAutoNextCountdown();
+          startAutoNextCountdown(data.currentIndex);
         } else {
           nextBtn.classList.add('hidden');
           waitNext.classList.remove('hidden');
+          waitNext.textContent = data.currentIndex === questionIds.length - 1
+            ? 'Đang chuyển sang bảng kết quả...'
+            : 'Đang chuyển sang câu tiếp theo...';
           document.getElementById('auto-next-hint').textContent = '';
         }
       }
@@ -1349,7 +1372,7 @@
       if (!firebaseReady || !state.roomData || state.roomData.status !== 'playing') return;
       const roleKey = state.role === 'host' ? 'host' : 'guest';
       if (state.roomData.answers?.[roleKey]) return;
-      const elapsed = Date.now() - state.roomData.questionStartTime;
+      const elapsed = Math.max(0, serverNow() - state.roomData.questionStartTime);
 
       try {
         await set(ref(rtdb, `rooms/${state.roomCode}/answers/${roleKey}`), { idx, elapsed });
@@ -1374,8 +1397,8 @@
       const host = data.host || { score: 0, correct: 0, streak: 0, maxStreak: 0 };
       const guest = data.guest || { score: 0, correct: 0, streak: 0, maxStreak: 0 };
 
-      const hRes = calcPoints(hOk, hostAns?.elapsed, q.time, host.streak || 0, host.maxStreak || 0);
-      const gRes = calcPoints(gOk, guestAns?.elapsed, q.time, guest.streak || 0, guest.maxStreak || 0);
+      const hRes = calcPoints(hOk, hostAns?.elapsed, QUESTION_TIME_SEC, host.streak || 0, host.maxStreak || 0);
+      const gRes = calcPoints(gOk, guestAns?.elapsed, QUESTION_TIME_SEC, guest.streak || 0, guest.maxStreak || 0);
 
       const newHostScore = (data.scores?.host ?? host.score ?? 0) + hRes.points;
       const newGuestScore = (data.scores?.guest ?? guest.score ?? 0) + gRes.points;
@@ -1476,13 +1499,14 @@
 
       const timerText = document.getElementById('meta-timer');
       const timerBar = document.getElementById('timer-progress');
+      const qTime = QUESTION_TIME_SEC;
       const tick = () => {
-        const left = Math.max(0, q.time - (Date.now() - l.startTime) / 1000);
+        const left = Math.min(qTime, Math.max(0, qTime - (Date.now() - l.startTime) / 1000));
         timerText.textContent = `${Math.ceil(left)}s`;
-        timerBar.style.width = `${(left / q.time) * 100}%`;
-        timerBar.className = 'h-full rounded-full transition-all duration-100 ' + (left <= 5 ? 'bg-err' : 'bg-p1');
+        timerBar.style.width = `${(left / qTime) * 100}%`;
+        timerBar.className = 'h-full rounded-full transition-all duration-100 ' + (left <= 10 ? 'bg-err' : 'bg-p1');
         if (left <= 0) {
-          clearInterval(state.timerId);
+          clearTimers();
           revealLocalQuestion();
         }
       };
@@ -1517,8 +1541,8 @@
       const p1Ok = l.p1.pick === q.answer;
       const p2Ok = l.p2.pick === q.answer;
 
-      const r1 = calcPoints(p1Ok, l.p1.time, q.time, l.p1.streak, l.p1.maxStreak);
-      const r2 = calcPoints(p2Ok, l.p2.time, q.time, l.p2.streak, l.p2.maxStreak);
+      const r1 = calcPoints(p1Ok, l.p1.time, QUESTION_TIME_SEC, l.p1.streak, l.p1.maxStreak);
+      const r2 = calcPoints(p2Ok, l.p2.time, QUESTION_TIME_SEC, l.p2.streak, l.p2.maxStreak);
 
       l.p1.score += r1.points; l.p1.streak = r1.newStreak; l.p1.maxStreak = r1.newMaxStreak; if (p1Ok) l.p1.correct += 1;
       l.p2.score += r2.points; l.p2.streak = r2.newStreak; l.p2.maxStreak = r2.newMaxStreak; if (p2Ok) l.p2.correct += 1;
@@ -1567,38 +1591,36 @@
 
     // ==================== AUTO-NEXT, NEXT & RESULTS ====================
     function clearTimers() {
-      clearInterval(state.timerId);
-      clearInterval(state.autoNextId);
+      if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+      if (state.autoNextId) { clearTimeout(state.autoNextId); state.autoNextId = null; }
       document.getElementById('auto-next-hint').textContent = '';
     }
 
-    function startAutoNextCountdown() {
-      clearInterval(state.autoNextId);
-      let sec = 5;
+    function startAutoNextCountdown(expectedIndex = null) {
+      if (state.autoNextId) { clearTimeout(state.autoNextId); state.autoNextId = null; }
       const hint = document.getElementById('auto-next-hint');
-      hint.textContent = `Tự động chuyển sau ${sec}s`;
-      state.autoNextId = setInterval(() => {
-        sec -= 1;
-        if (sec <= 0) {
-          clearInterval(state.autoNextId);
-          handleNextClick();
-        } else {
-          hint.textContent = `Tự động chuyển sau ${sec}s`;
-        }
-      }, 1000);
+      hint.textContent = 'Tự động chuyển câu...';
+      state.autoNextId = setTimeout(() => {
+        state.autoNextId = null;
+        handleNextClick(expectedIndex);
+      }, AUTO_NEXT_MS);
     }
 
-    async function handleNextClick() {
-      clearInterval(state.autoNextId);
+    async function handleNextClick(expectedIndex = null) {
+      clearTimers();
       if (state.mode === 'remote') {
-        if (state.role !== 'host' || !state.roomData) return;
+        if (state.role !== 'host' || !state.roomData || state.roomData.status !== 'reveal') return;
         const d = state.roomData;
+        if (typeof expectedIndex === 'number' && d.currentIndex !== expectedIndex) return;
+        if (state.advancingIndex === d.currentIndex) return;
+        state.advancingIndex = d.currentIndex;
+
         const qLen = Array.isArray(d.questionIds) ? d.questionIds.length : 0;
         if (d.currentIndex < qLen - 1) {
           await syncRoomUpdate({
             status: 'playing',
             currentIndex: d.currentIndex + 1,
-            questionStartTime: Date.now(),
+            questionStartTime: serverNow(),
             answers: { host: null, guest: null }
           });
         } else {
@@ -1606,6 +1628,7 @@
         }
       } else {
         const l = state.local;
+        if (l.phase !== 'reveal') return;
         if (l.idx < l.qList.length - 1) {
           l.idx += 1;
           loadLocalQuestion();
@@ -1621,7 +1644,7 @@
       }
     }
 
-    document.getElementById('btn-next-question').addEventListener('click', handleNextClick);
+    document.getElementById('btn-next-question').addEventListener('click', () => handleNextClick());
 
     function renderResultScreen(n1, s1, c1, st1, n2, s2, c2, st2, total, history, currentSetKey) {
       const title = document.getElementById('result-title');
@@ -1687,13 +1710,14 @@
       const nextCount = parseInt(document.getElementById('rematch-count-select').value, 10) || 15;
       if (state.mode === 'remote' && state.role === 'host' && state.roomData) {
         state.scoredIndex = -1;
+        state.advancingIndex = -1;
         const d = state.roomData;
         await syncRoomUpdate({
           status: 'playing',
           setKey: nextSetKey,
           questionIds: buildQuestionIndices(nextSetKey, nextCount),
           currentIndex: 0,
-          questionStartTime: Date.now(),
+          questionStartTime: serverNow(),
           host: { ...d.host, score: 0, correct: 0, streak: 0, maxStreak: 0, lastDelta: 0 },
           guest: d.guest ? { ...d.guest, score: 0, correct: 0, streak: 0, maxStreak: 0, lastDelta: 0 } : null,
           answers: { host: null, guest: null },
@@ -1721,6 +1745,8 @@
       state.roomCode = null;
       state.roomData = null;
       state.role = null;
+      state.scoredIndex = -1;
+      state.advancingIndex = -1;
       if (window.location.hash) window.location.hash = '';
       showScreen('lobby');
     }
